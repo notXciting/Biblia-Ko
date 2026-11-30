@@ -27,10 +27,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.settingsStore by preferencesDataStore(name = "bible_settings")
+internal val Context.settingsStore by preferencesDataStore(name = "bible_settings")
 
 /** All user preferences, persisted with Preferences DataStore. */
 class SettingsRepository(private val context: Context) {
+
+    /** Automatic backup: kept on this phone only, so outside [AppSettings]. */
+    val autoBackup = AutoBackupSettings(context)
 
     private object Keys {
         val APP_LANGUAGE = stringPreferencesKey("app_language")

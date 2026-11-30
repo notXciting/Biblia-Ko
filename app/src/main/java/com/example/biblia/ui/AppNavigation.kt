@@ -12,12 +12,15 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.biblia.BuildConfig
 import com.example.biblia.di.AppContainer
+import com.example.biblia.domain.backup.AutoBackupConfig
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.ui.bibles.ManageBiblesScreen
 import com.example.biblia.ui.notes.StudyScreen
@@ -110,8 +113,11 @@ fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modif
                     fadeOut(tween(EXIT_MS))
             },
         ) {
+            val autoBackup by container.settingsRepository.autoBackup.config
+                .collectAsStateWithLifecycle(initialValue = AutoBackupConfig())
             SettingsScreen(
                 settings = settings,
+                autoBackup = autoBackup,
                 onBack = { navController.popBackStack() },
                 onOpenPage = { navController.navigate(Routes.SETTINGS + "/" + it.name) },
             )

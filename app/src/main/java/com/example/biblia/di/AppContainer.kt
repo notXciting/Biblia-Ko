@@ -2,6 +2,7 @@ package com.example.biblia.di
 
 import android.content.Context
 import com.example.biblia.data.BibleVersion
+import com.example.biblia.data.backup.AutoBackupManager
 import com.example.biblia.data.backup.BackupRepository
 import com.example.biblia.data.crossref.CrossRefDatabase
 import com.example.biblia.data.crossref.CrossRefImporter
@@ -62,6 +63,9 @@ class AppContainer(context: Context) {
 
     /** Settings + highlights + notes to/from a JSON file (Settings > Backup). */
     val backupRepository = BackupRepository(appContext, userDatabase, settingsRepository)
+
+    /** Scheduled backups to the user's folder, checked when the app opens and closes. */
+    val autoBackup = AutoBackupManager(appContext, settingsRepository.autoBackup, backupRepository, applicationScope)
 
     private val parsers: Map<String, BibleParser> = mapOf(
         BibleVersion.FORMAT_TAGALOG_XML to TagalogXmlBibleParser(),

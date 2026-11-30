@@ -58,6 +58,17 @@ class MainActivity : ComponentActivity() {
         requestHighRefreshRate()
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as BibleApplication).container.autoBackup.onAppOpened()
+    }
+
+    override fun onStop() {
+        // Leaving the app, not a rotation.
+        if (!isChangingConfigurations) (application as BibleApplication).container.autoBackup.onAppLeft()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         // Leaving the app (not a rotation): stop "Listen" and free the engine.
         if (isFinishing) (application as BibleApplication).container.tts.release()

@@ -19,6 +19,7 @@ import java.util.Locale
 sealed interface BackupMessage {
     data class Exported(val highlights: Int, val notes: Int) : BackupMessage
     data class Imported(val result: ImportResult) : BackupMessage
+    data object Undone : BackupMessage
     data object NotABackup : BackupMessage
     data object Failed : BackupMessage
 }
@@ -32,6 +33,12 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
     var pendingImport by mutableStateOf<BackupData?>(null); private set
     var message by mutableStateOf<BackupMessage?>(null); private set
     var busy by mutableStateOf(false); private set
+    /** When the last import happened, while it can still be undone. */
+    var undoableImportAt by mutableStateOf<Long?>(null); private set
+
+    init {
+        viewModelScope.launch { undoableImportAt = repo.undoableImportAt() }
+    }
 
     /** "BibliaKo-backup-2026-11-24.json" */
     fun suggestedFileName(): String =
@@ -55,6 +62,10 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
 
     fun cancelImport() { pendingImport = null }
 
+    fun undoImport() {
+        run { if (repo.undoImport()) BackupMessage.Undone else BackupMessage.Failed }
+    }
+
     fun consumeMessage() { message = null }
 
     private fun run(block: suspend () -> BackupMessage?) {
@@ -68,6 +79,7 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: Exception) {
                 BackupMessage.Failed
             }
+            undoableImportAt = repo.undoableImportAt()
             busy = false
         }
     }

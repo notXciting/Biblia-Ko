@@ -8,20 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -34,9 +32,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.biblia.R
 import com.example.biblia.di.AppContainer
-import com.example.biblia.domain.backup.BackupData
-import com.example.biblia.ui.KeepAppLocale
-import com.example.biblia.ui.reader.formatNoteDate
 
 /**
  * "Backup at paglipat": save settings, highlights and notes to a file the user
@@ -54,6 +49,9 @@ fun BackupSection(container: AppContainer, showTitle: Boolean = true) {
 
     Column(Modifier.fillMaxWidth()) {
         if (showTitle) SectionTitle(stringResource(R.string.backup_title))
+        AutoBackupSection(container, restoreEnabled = !vm.busy, onRestore = { vm.read(it) })
+        Spacer(Modifier.height(8.dp))
+        SectionTitle(stringResource(R.string.backup_manual_title))
         Text(
             text = stringResource(R.string.backup_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -71,6 +69,7 @@ fun BackupSection(container: AppContainer, showTitle: Boolean = true) {
                 importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
         }
+        vm.undoableImportAt?.let { UndoImportCard(it, enabled = !vm.busy, onUndo = vm::undoImport) }
     }
 
     vm.pendingImport?.let { data -> ImportConfirmDialog(data, onConfirm = vm::confirmImport, onDismiss = vm::cancelImport) }
@@ -86,7 +85,7 @@ fun BackupSection(container: AppContainer, showTitle: Boolean = true) {
 }
 
 @Composable
-private fun BackupButton(
+internal fun BackupButton(
     icon: ImageVector,
     label: String,
     enabled: Boolean,
@@ -101,57 +100,4 @@ private fun BackupButton(
     }
     if (filled) FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier) { content() }
     else OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier) { content() }
-}
-
-/** What the file contains, and that importing only adds (nothing is deleted). */
-@Composable
-private fun ImportConfirmDialog(data: BackupData, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.SettingsBackupRestore, contentDescription = null) },
-        title = { KeepAppLocale { Text(stringResource(R.string.backup_import_title)) } },
-        text = {
-            KeepAppLocale {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // Only mention settings when the file has them (they are optional in the format).
-                    Text(
-                        stringResource(
-                            if (data.settings != null) R.string.backup_import_contents else R.string.backup_import_contents_no_settings,
-                            data.highlights.size, data.notes.size,
-                        ),
-                    )
-                    if (data.exportedAt > 0) {
-                        Text(
-                            stringResource(R.string.backup_import_date, formatNoteDate(data.exportedAt)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        stringResource(
-                            if (data.settings != null) R.string.backup_import_merge_note else R.string.backup_import_merge_note_no_settings,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            KeepAppLocale { TextButton(onClick = onConfirm) { Text(stringResource(R.string.backup_import_confirm)) } }
-        },
-        dismissButton = {
-            KeepAppLocale { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
-        },
-    )
-}
-
-@Composable
-private fun backupMessageText(message: BackupMessage): String = when (message) {
-    is BackupMessage.Exported -> stringResource(R.string.backup_exported, message.highlights, message.notes)
-    is BackupMessage.Imported -> stringResource(
-        if (message.result.settingsApplied) R.string.backup_imported else R.string.backup_imported_no_settings,
-        message.result.highlightsAdded, message.result.notesAdded,
-    )
-    BackupMessage.NotABackup -> stringResource(R.string.backup_not_a_backup)
-    BackupMessage.Failed -> stringResource(R.string.backup_failed)
 }

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.biblia.BuildConfig
 import com.example.biblia.R
+import com.example.biblia.domain.backup.AutoBackupConfig
 import com.example.biblia.domain.model.AppLanguage
 import com.example.biblia.domain.model.AppSettings
 import kotlin.math.roundToInt
@@ -43,7 +44,13 @@ import kotlin.math.roundToInt
  * summary of the current values. Each row opens its own short page.
  */
 @Composable
-fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onOpenPage: (SettingsPage) -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    settings: AppSettings,
+    autoBackup: AutoBackupConfig,
+    onBack: () -> Unit,
+    onOpenPage: (SettingsPage) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         SettingsTopBar(stringResource(R.string.settings_title), onBack)
         Column(
@@ -55,7 +62,8 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onOpenPage: (Setti
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         ) {
             SettingsPage.entries.forEach { page ->
-                MenuRow(page, summaryOf(page, settings), onClick = { onOpenPage(page) })
+                val warn = page == SettingsPage.BACKUP && autoBackup.needsAttention
+                MenuRow(page, summaryOf(page, settings, autoBackup), warn, onClick = { onOpenPage(page) })
             }
         }
     }
@@ -76,7 +84,7 @@ internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MenuRow(page: SettingsPage, summary: String, onClick: () -> Unit) {
+private fun MenuRow(page: SettingsPage, summary: String, warn: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
@@ -97,7 +105,7 @@ private fun MenuRow(page: SettingsPage, summary: String, onClick: () -> Unit) {
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
+                    color = if (warn) colors.error else colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -108,7 +116,7 @@ private fun MenuRow(page: SettingsPage, summary: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun summaryOf(page: SettingsPage, s: AppSettings): String = when (page) {
+private fun summaryOf(page: SettingsPage, s: AppSettings, backup: AutoBackupConfig): String = when (page) {
     SettingsPage.READING ->
         readingFontName(s.readingFont) + " · " + stringResource(R.string.settings_font_value, s.fontSizeSp.roundToInt())
     SettingsPage.APPEARANCE ->
@@ -119,6 +127,10 @@ private fun summaryOf(page: SettingsPage, s: AppSettings): String = when (page) 
         AppLanguage.TAGALOG -> "Tagalog"
         AppLanguage.ENGLISH -> "English"
     } + " · " + (s.uiScale * 100).roundToInt() + "%"
-    SettingsPage.BACKUP -> stringResource(R.string.settings_backup_summary)
+    SettingsPage.BACKUP -> when {
+        backup.needsAttention -> stringResource(R.string.auto_backup_attention)
+        backup.enabled -> stringResource(R.string.auto_backup_summary, stringResource(frequencyLabel(backup.frequency)))
+        else -> stringResource(R.string.settings_backup_summary)
+    }
     SettingsPage.ABOUT -> stringResource(R.string.settings_app_version) + " " + BuildConfig.VERSION_NAME
 }
