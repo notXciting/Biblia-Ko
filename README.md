@@ -4,7 +4,7 @@
 
 **An offline Tagalog & English Bible for Android: fast, clean, and built for daily reading.**
 
-[![Download APK](https://img.shields.io/badge/Download-APK%20v4.0.0-2E7D32?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest)
+[![Download the latest APK](https://img.shields.io/badge/Download-Latest%20APK-2E7D32?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest)
 
 ![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
@@ -31,15 +31,21 @@ Biblia Ko works **completely offline**. It needs no account and no internet, and
 - **The book and verse always fit** in the top bar: on small screens or large text sizes it switches to the short book name (e.g. *1 Tes 4:16*).
 - **Combined verses are labelled as ranges.** Where a translation merges verses (common in the Tagalog versions), the reader shows e.g. Ruth 1:**1-2**. References, highlights, Compare and Listen all use the full range.
 - **Two verse layouts:** a flowing *Paragraph* or *Verse by verse*, each verse on its own line.
-- Serif reading font, adjustable **font size** and **line spacing**, with live previews in Settings.
+- **Seven reading fonts:** Merriweather (default), Lora, EB Garamond, Noto Sans, Atkinson Hyperlegible, OpenDyslexic, or your phone's serif font. Your choice is used for Bible text, headings, notes, highlights and search results. All of them work offline.
+- Adjustable **font size** and **line spacing**. One live preview in Settings shows your font, size, spacing and verse layout together.
 
 ### Listen (read aloud, offline)
 - Tap the **headphones** button to have the Bible read aloud, verse by verse, using your phone's own text-to-speech. It works **without internet**: only installed, offline voices are ever used.
 - The **voice follows the Bible version**: Tagalog versions are read in Filipino (fil-PH), English versions in English (en-US). Switching versions while listening continues from the same verse in the new voice.
-- The verse being read is **highlighted and scrolled into view**. Reading continues into the next chapter and book until you stop it. Empty verses are skipped.
-- A floating player has **previous/next verse, play/pause and stop**. Reading pauses when headphones are unplugged or a call comes in, and resumes after the call.
-- **Settings → Listen:** speed (0.75×–1.5×), pitch, a voice picker per language (offline voices only), *read verse numbers*, a **Test voice** button, and a **Voice status** row per language: *Installed offline*, *Needs download* or *Engine missing*.
+- The verse being read is **highlighted and scrolled into view**. By default, reading continues into the next chapter and book. Empty verses are skipped.
+- **Choose what you hear before the text:** *Text only*, *Verse numbers*, *Guided* (default), *Full reference* or *Custom*. Guided starts with "John, chapter 3, verse 16", then says "17", "18"… and announces each new chapter. *Custom* lets you choose what is said at the start, at each new chapter and before each verse. Settings shows the exact words and can play a sample.
+- **Natural wording in the Bible's language:** "Unang Samuel" or "First Samuel", "Awit 23" or "Psalm 23".
+- **Sleep timer:** after 15, 30, 45 or 60 minutes, it finishes the current verse, then pauses.
+- **Choose where to stop:** keep going, pause at the end of the chapter or book, or repeat the chapter. After a pause from the timer or a stopping point, **Resume** continues with the next verse or chapter.
+- A floating player has **previous/next verse, play/pause and stop**. Tap its text for quick settings: speed, sleep timer, where to stop and announcements. Reading pauses when headphones are unplugged or a call comes in, and resumes after the call.
+- **Settings → Listen:** speed (0.75×–1.5×), pitch, a voice picker per language (offline voices only), announcements, where to stop, a **Test voice** button, and a **Voice status** row per language: *Installed offline*, *Needs download* or *Engine missing*.
 - If a voice is missing, a guided dialog (in Filipino) explains how to install it, with buttons that open the voice installer and the phone's Text-to-speech settings. Other languages keep working.
+- Listen works best with the app open and the screen on. Android may stop it when the screen is off or you leave the app.
 
 ### Search & navigation
 - **Type a reference and jump straight to it:** `juan 3:16`, `john 3:16`, `1 cor 13`, `awit 23`. The verse is scrolled into view and briefly highlighted.
@@ -51,20 +57,27 @@ Biblia Ko works **completely offline**. It needs no account and no internet, and
 Tap any verse to open the verse panel:
 - **Highlight** in five colours. Highlights are saved per verse and show in every translation.
 - **Copy** or **Share** with a formatted reference, e.g. *"…" – Juan 3:16-17 (MBB12)*.
-- **Compare** the selected verses side by side in every installed version.
+- **Compare** the selected verses side by side in every Bible you have loaded.
 - **Cross-references:** the verse panel lists up to 10 related passages for the selected verse, with their text in the Bible you are reading. Tap one to jump to it. Works offline in every version, including verses that a translation combines (e.g. Ruth 1:1-2).
-- **Notes:** write a personal note, prayer or reflection on one or more verses. A small note icon marks noted verses in the reader; tap it to read or edit the note. Like highlights, notes show in every translation.
+- **Notes:** write a personal note, prayer or reflection on one or more verses. A small note icon marks noted verses in the reader; tap it to read or edit the note. Notes **save automatically as you type**, so pressing Back doesn't lose your text; **Cancel** undoes your changes. Like highlights, notes show in every translation.
 - **My Study (Aking Pag-aaral):** one place for everything you've marked. The **Notes** tab lists your notes (edit, share, jump to the verse). The **Highlights** tab lists your highlighted passages, with consecutive verses grouped and shown in the Bible you're reading. You can filter them by colour, change their colour, add a note, share them or remove them. Search and sort (newest or Bible order) work in both tabs.
 
 ### Personalisation
-- **Eight themes:** System, Light, Sepia, **Paper** (a printed-Bible page: white paper on a desk, red verse numbers, justified text, optional paper grain), Sage, Dark, Slate, and Midnight (true black for OLED screens).
+- **Eight themes:** System, Light, Sepia, **Paper** (a printed-Bible page: white paper on a desk, red verse numbers, evenly broken lines, optional paper grain), Sage, Dark, Slate, and Midnight (true black for OLED screens).
 - **Ten accent colours.** Each has a tone tuned separately for light and dark themes, and every combination is unit-tested for WCAG text contrast, including on top of highlights.
 - **App language:** Tagalog, English, or *Follow the Bible*, which uses Tagalog for Tagalog versions and English for English ones. Book names follow the selected Bible's language.
 - **App size:** make the whole app bigger or smaller (80%–130%), independent of the phone's display-size setting.
 - **Three home-screen icons** to choose from: Sunrise, Night and Sky.
+- **Organised Settings:** a short menu (Reading, Appearance, Listen, App, Backup and transfer, About) that summarises each page.
 
 ### Backup & transfer
-- **Export** your settings, highlights and notes to a file (Downloads, Google Drive, …) and **import** it on another phone. Importing only adds: nothing is deleted, and importing the same file twice is harmless. No storage permission is needed.
+- **Export** your settings, highlights and notes to a file (Downloads, Google Drive, …) and **import** it on another phone. Importing never deletes notes or highlights: it adds them, and a highlight is replaced only by a newer one. If the file includes settings, they replace your current ones. Importing the same file twice doesn't create duplicates. No storage permission is needed.
+- **Automatic backup** (off by default) to a folder you choose: when something changes, daily, weekly or monthly. It checks when you open or leave the app and skips the backup if nothing changed. It keeps the newest 1, 3 or 5 automatic backups and deletes an old one only after the new one is saved and checked.
+- **See backup problems:** Settings shows the last backup and warns you if the folder can't be used. You can also back up at any time with **Back up now**.
+- **Restore from a list** of the backups in your folder, with their dates and note and highlight counts. Manual exports appear too if their names still start with `BibliaKo-`. Restoring works like importing.
+- **Undo the last import or restore** that changed something. Notes and highlights you added or edited afterwards stay. If it included settings, they all go back to how they were before, including any you changed later.
+
+Backups saved only on your phone won't help if it is lost, so keep a copy somewhere else too. Android doesn't allow the main Downloads folder for automatic backups; create a folder such as `Documents/BibliaKo`.
 
 <p align="center">
   <img src="docs/screenshots/notes.png" width="200" alt="All notes in one list">
@@ -75,7 +88,7 @@ Tap any verse to open the verse panel:
 
 ## Download & install
 
-1. Download **`BibliaKo-v4.0.0.apk`** from the [latest release](../../releases/latest).
+1. Open the [latest release](../../releases/latest) and download the **`.apk`** file under *Assets*.
 2. Open it on your phone. If asked, allow your browser or file manager to *install unknown apps*.
 3. On first launch the app prepares the default Bible (a few seconds). Load more Bibles any time from the version picker → **Manage Bibles**.
 
@@ -103,6 +116,8 @@ All Bible texts remain the property of their respective copyright holders.
 
 Cross-references from [OpenBible.info](https://www.openbible.info/labs/cross-references/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), based on the Treasury of Scripture Knowledge.
 
+The bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.org). Their full licenses are in [`app/src/main/assets/licenses/`](app/src/main/assets/licenses) and in the app under **Settings → About → Open source licenses**.
+
 ## Tech stack
 
 | Area | Technology |
@@ -120,7 +135,8 @@ Cross-references from [OpenBible.info](https://www.openbible.info/labs/cross-ref
 - **Import:** each version ships as XML in `app/src/main/assets/bibles/`. On first use it is streamed through an `XmlPullParser` and inserted into Room in batches, together with that version's own accent-folded FTS4 search index. The import's temporary copy is deleted afterwards.
 - **Fast navigation:** the reader pages over a flat index of all 1,189 chapters. Jumping to a verse first loads the target chapter into a shared in-memory cache, so the reader's first frame already shows the text.
 - **Fast, compact search:** each version has its own lean full-text index that stores no second copy of the text. Results come back in Bible order straight from the index and stop at the result limit, so even very common words return in well under a second.
-- **Read aloud:** a pure-Kotlin `TtsController` queues one verse at a time and follows the reader across chapters and books. The Android speech engine and audio focus sit behind small interfaces, so the logic is unit-tested on the JVM, including offline-voice selection and missing-engine handling.
+- **Read aloud:** a pure-Kotlin `TtsController` queues one verse at a time and follows the reader across chapters and books. The Android speech engine and audio focus sit behind small interfaces, so the logic is unit-tested on the JVM, including announcements, the sleep timer, stopping points, offline-voice selection and missing-engine handling.
+- **Safe automatic backups:** the app saves through Android's folder picker, with no background service or storage permission. It reads each new backup back before deleting an old one, never backs up when there are no notes or highlights, and deletes only automatic backups made by the same install.
 - **Your data is kept separate:** highlights and notes live in their own database (`user.db`) and can be exported to a JSON backup, so updating or re-importing a Bible never touches them. Schema changes there always use a real migration.
 
 ## Building from source
@@ -134,7 +150,7 @@ sdk.dir=C\:\\path\\to\\Android\\Sdk
 ```bash
 ./gradlew assembleDebug          # debug APK  -> app/build/outputs/apk/debug/
 ./gradlew assembleRelease        # release APK -> app/build/outputs/apk/release/
-./gradlew :app:testDebugUnitTest # unit tests (106)
+./gradlew :app:testDebugUnitTest # unit tests
 ```
 
 On Windows, use `gradlew.bat`. To run a single test class:
@@ -147,12 +163,15 @@ On Windows, use `gradlew.bat`. To run a single test class:
 
 ```
 app/src/main/java/com/example/biblia/
-├── data/        Room databases, XML import, repositories, version registry, app-icon switching
+├── data/        Room databases, XML import, repositories, backups, speech engine, version registry, app-icon switching
 ├── di/          AppContainer (manual DI) and the reader navigation bus
-├── domain/      Models, reference parsing/formatting, book & full-text search logic
-└── ui/          Compose screens: reader, selection (books/chapters/verses/search), settings, theme
-app/src/main/assets/bibles/   Bundled Bible XML files
-design/icons/                 Source artwork for the launcher icons
+├── domain/      Models and testable logic: references, search, Listen, backups
+└── ui/          Compose screens: reader, Listen player, selection and search, My Study, Manage Bibles, settings, theme
+app/src/main/assets/bibles/     Bundled Bible XML files
+app/src/main/assets/crossrefs/  Cross-reference data
+app/src/main/assets/licenses/   Font licenses
+app/src/main/res/font/          Bundled reading fonts
+design/icons/                   Source artwork for the launcher icons
 ```
 
 ### Adding a Bible version
@@ -168,4 +187,4 @@ Designed and developed by **Jee.**
 
 ## License
 
-No open-source license is granted for this repository; all rights reserved by the developer. The Bible texts are copyrighted by their respective publishers (see [Bible versions](#bible-versions)) and are not covered by any license here.
+No open-source license is granted for this repository; all rights reserved by the developer. This doesn't apply to third-party material: the Bible texts belong to their respective copyright holders, except the public-domain KJV (see [Bible versions](#bible-versions)), and the fonts and cross-references keep their own licenses, credited above.
