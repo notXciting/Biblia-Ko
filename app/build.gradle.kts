@@ -1,21 +1,36 @@
-﻿plugins {
+﻿import java.util.Properties
+
+plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
+// Release signing lives OUTSIDE the repository (see tools/create-release-key.ps1).
+// BIBLIAKO_SIGNING can point to another keystore.properties; its storeFile is
+// relative to that file. Debug builds don't need any of this.
+val signingFile = File(
+    System.getenv("BIBLIAKO_SIGNING") ?: "${System.getProperty("user.home")}/.bibliako/keystore.properties"
+)
+val signing = Properties().apply { if (signingFile.isFile) signingFile.inputStream().use { load(it) } }
+val releaseStore: File? = signing.getProperty("storeFile")?.let { signingFile.absoluteFile.parentFile.resolve(it) }
+val canSignRelease = releaseStore?.isFile == true &&
+    listOf("storePassword", "keyAlias").all { !signing.getProperty(it).isNullOrBlank() }
+
 android {
+    // Only the code's package: users and Android see applicationId.
     namespace = "com.example.biblia"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "com.example.biblia"
+        // PERMANENT: another id is another app (4.x and older were com.example.biblia).
+        applicationId = "io.github.notxciting.bibliako"
         minSdk = 24
         targetSdk = 35
-        versionCode = 14
-        versionName = "4.3.0"
+        versionCode = 15
+        versionName = "5.0.0"
     }
 
     testOptions {
@@ -24,8 +39,24 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    signingConfigs {
+        if (canSignRelease) {
+            create("release") {
+                storeFile = releaseStore
+                storeType = "PKCS12"
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("storePassword") // PKCS12 has one password
+                enableV2Signing = true // Android 7+
+                enableV3Signing = true // Android 9+
+            }
+        }
+    }
+
     buildTypes {
         debug {
+            // Installs beside the real app, with its own data.
+            applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
         release {
@@ -35,8 +66,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Local testing convenience: release APK is signed with the debug key.
-            signingConfig = signingConfigs.getByName("debug")
+            // Never the debug key: without the release key, the build stops (checkReleaseSigning).
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -60,6 +91,22 @@ android {
         }
     }
 }
+
+// Without this, a missing key would silently produce an unsigned release.
+val checkReleaseSigning by tasks.registering {
+    val ready = canSignRelease
+    val path = signingFile.path
+    doLast {
+        if (!ready) {
+            throw GradleException(
+                "Release signing key not found or incomplete: $path. Restore it from your backup. " +
+                    "Only if a release key has NEVER been made, run tools/create-release-key.ps1. " +
+                    "For a test build, use assembleDebug."
+            )
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseSigning) }
 
 // Room schema JSON (only UserDatabase exports it): migrations of the user's
 // own data (user.db) are checked against these files.

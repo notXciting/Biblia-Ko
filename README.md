@@ -94,7 +94,41 @@ Backups saved only on your phone won't help if it is lost, so keep a copy somewh
 
 **Requirements:** Android 7.0 (API 24) or newer, and roughly 8 MB of free storage per loaded Bible (about 110 MB with all eleven). Reading aloud uses the phone's text-to-speech engine (for example *Speech Services by Google*, preinstalled on most phones) with a downloaded offline voice for each language.
 
-> The release APK is signed with a development key for direct installation. It is not distributed through Google Play.
+> From v5.0.0, releases are signed with Biblia Ko's own release key. v4.3.0 and older used a development key. The app is not distributed through Google Play.
+
+### Check that an APK is official
+
+Official releases from v5.0.0 onward are signed with the certificate that has this SHA-256 fingerprint:
+
+```
+7F:6B:53:89:00:E7:CC:0F:F2:0C:A4:3E:73:DA:F8:87:07:6A:E9:AC:F1:03:E8:8C:97:51:3C:A5:E4:36:5D:7C
+```
+
+To check a downloaded APK, run this with the Android SDK build tools:
+
+```bash
+apksigner verify --print-certs your-download.apk
+```
+
+The **certificate SHA-256 digest** must match. `apksigner` shows it in lowercase without colons:
+
+```
+7f6b538900e7cc0ff20ca43e73daf887076ae9acf103e88c97513ca5e4365d7c
+```
+
+This is different from the SHA-256 in each release's notes. That one identifies a single APK file and changes with every release; the certificate fingerprint stays the same.
+
+### Moving from v4.3.0 or older
+
+v5.0.0 has a new app ID (`io.github.notxciting.bibliako`) and signing key, so Android installs it as a **separate app** instead of updating the old one. Your data doesn't move automatically. **Don't uninstall the old app until you've checked your data in the new one**, because uninstalling it deletes its notes, highlights and settings.
+
+1. **Update the old app first.** If it's older than v4.3.0, install [v4.3.0](../../releases/tag/v4.3.0) over it without uninstalling.
+2. **Export your data.** In the old app, open **Settings → Backup and transfer → Export**. Save the file somewhere you can find it, such as your Documents folder.
+3. **Install v5.0.0 or newer.** You'll have two apps called Biblia Ko. To tell them apart, check the version in **Settings → About**: the old app shows 4.3.0.
+4. **Import your data.** In the new app, open **Settings → Backup and transfer → Import** and choose the file.
+5. **Check your data.** Compare your notes and highlights in **My Study** in both apps, and check your settings.
+6. **Finish setting up the new app.** Load your other Bibles. If you use automatic backup, turn it on again and choose its folder. Your reading position doesn't carry over.
+7. **Uninstall the old app** once everything is there. Keep the backup file.
 
 ## Bible versions
 
@@ -149,9 +183,13 @@ sdk.dir=C\:\\path\\to\\Android\\Sdk
 
 ```bash
 ./gradlew assembleDebug          # debug APK  -> app/build/outputs/apk/debug/
-./gradlew assembleRelease        # release APK -> app/build/outputs/apk/release/
+./gradlew assembleRelease        # release APK (needs the release key, see below)
 ./gradlew :app:testDebugUnitTest # unit tests
 ```
+
+Debug builds need no signing key. They install beside the real app as **Biblia Ko (Debug)**, with their own data.
+
+Release builds stop if the signing key is missing; they never use the debug key. The key and its password stay outside the repository, in `.bibliako` in the developer's home folder. To use another location, set `BIBLIAKO_SIGNING` to the path of its `keystore.properties`. `tools/create-release-key.ps1` created the official key and **must not be used to replace it**. If you build your own version of the app, use your own app ID and key.
 
 On Windows, use `gradlew.bat`. To run a single test class:
 
@@ -171,6 +209,7 @@ app/src/main/assets/bibles/     Bundled Bible XML files
 app/src/main/assets/crossrefs/  Cross-reference data
 app/src/main/assets/licenses/   Font licenses
 app/src/main/res/font/          Bundled reading fonts
+tools/                          Script that creates the release signing key
 design/icons/                   Source artwork for the launcher icons
 ```
 

@@ -9,6 +9,14 @@ build
 .cxx
 .kotlin
 *.log
+# Signing keys and passwords: NEVER commit these (the real ones live outside the repo)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+.bibliako/
+
 # Personal Claude Code permissions (machine-specific)
 .claude/settings.local.json
 
