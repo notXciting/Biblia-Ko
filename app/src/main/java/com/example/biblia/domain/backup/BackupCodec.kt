@@ -2,7 +2,10 @@ package com.example.biblia.domain.backup
 
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.domain.model.UiScale
+import com.example.biblia.domain.tts.AnnounceParts
+import com.example.biblia.domain.tts.AnnounceStyle
 import com.example.biblia.domain.tts.TtsPrefs
+import com.example.biblia.domain.tts.VerseAnnounce
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -76,7 +79,11 @@ object BackupCodec {
         put("barSize", s.barSize.name); put("paperGrain", s.paperGrain)
         put("readingFont", s.readingFont.name)
         put("ttsRate", s.tts.rate.toDouble()); put("ttsPitch", s.tts.pitch.toDouble())
-        put("ttsSpeakVerseNumbers", s.tts.speakVerseNumbers)
+        // For app versions before announcement styles (4.2 and older).
+        put("ttsSpeakVerseNumbers", s.tts.parts.verse != VerseAnnounce.NONE)
+        put("ttsAnnounce", s.tts.announce.name); put("ttsAnnounceStart", s.tts.custom.start.name)
+        put("ttsAnnounceChapter", s.tts.custom.chapter.name); put("ttsAnnounceVerse", s.tts.custom.verse.name)
+        put("ttsStopAt", s.tts.stopAt.name)
         put("ttsVoices", JSONObject(s.tts.voices))
     }
 
@@ -106,7 +113,17 @@ object BackupCodec {
                 pitch = o.optDouble("ttsPitch", 1.0).toFloat().coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH),
                 voices = voices?.keys()?.asSequence()?.associateWith { voices.optString(it) }
                     ?.filterValues { it.isNotBlank() }.orEmpty(),
-                speakVerseNumbers = o.optBoolean("ttsSpeakVerseNumbers", false),
+                // Older files: "off" can also mean the switch was never used, so only "on" counts.
+                announce = enumOf(
+                    o, "ttsAnnounce",
+                    AnnounceStyle.fromLegacy(if (o.optBoolean("ttsSpeakVerseNumbers", false)) true else null),
+                ),
+                custom = AnnounceParts(
+                    start = enumOf(o, "ttsAnnounceStart", d.tts.custom.start),
+                    chapter = enumOf(o, "ttsAnnounceChapter", d.tts.custom.chapter),
+                    verse = enumOf(o, "ttsAnnounceVerse", d.tts.custom.verse),
+                ),
+                stopAt = enumOf(o, "ttsStopAt", d.tts.stopAt),
             ),
         )
     }

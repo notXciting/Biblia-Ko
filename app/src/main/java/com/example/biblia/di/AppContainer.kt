@@ -1,6 +1,7 @@
 package com.example.biblia.di
 
 import android.content.Context
+import android.os.SystemClock
 import com.example.biblia.data.BibleVersion
 import com.example.biblia.data.backup.AutoBackupManager
 import com.example.biblia.data.backup.BackupRepository
@@ -22,6 +23,7 @@ import com.example.biblia.data.user.NoteRepository
 import com.example.biblia.data.user.UserDatabase
 import com.example.biblia.data.tts.AndroidPlaybackFocus
 import com.example.biblia.data.tts.AndroidTtsEngine
+import com.example.biblia.domain.tts.SleepTimer
 import com.example.biblia.domain.tts.TtsController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +98,7 @@ class AppContainer(context: Context) {
         focus = AndroidPlaybackFocus(appContext),
         source = { versionId, book, chapter -> chapterCache.get(versionId, book, chapter).verses },
         scope = mainScope,
+        sleepTimer = SleepTimer(SystemClock::elapsedRealtime),
     )
 
     init {

@@ -49,9 +49,6 @@ class SettingsRepository(private val context: Context) {
         val LAST_BOOK = intPreferencesKey("last_book")
         val LAST_CHAPTER = intPreferencesKey("last_chapter")
         val LAST_VERSE = intPreferencesKey("last_verse")
-        val TTS_RATE = floatPreferencesKey("tts_rate")
-        val TTS_PITCH = floatPreferencesKey("tts_pitch")
-        val TTS_NUMBERS = booleanPreferencesKey("tts_speak_numbers")
         val SEARCH_INDEX_FORMAT = intPreferencesKey("search_index_format")
         val UI_SCALE = floatPreferencesKey("ui_scale")
         val NOTE_SORT = stringPreferencesKey("note_sort")
@@ -60,7 +57,6 @@ class SettingsRepository(private val context: Context) {
         val BAR_SIZE = stringPreferencesKey("bar_size")
         val PAPER_GRAIN = booleanPreferencesKey("paper_grain")
         val READING_FONT = stringPreferencesKey("reading_font")
-        fun ttsVoice(language: String) = stringPreferencesKey("tts_voice_" + language)
         fun imported(versionId: String) = booleanPreferencesKey("imported_" + versionId)
     }
 
@@ -87,12 +83,7 @@ class SettingsRepository(private val context: Context) {
             barSize = enumOrDefault(p[Keys.BAR_SIZE], BarSize.NORMAL),
             paperGrain = p[Keys.PAPER_GRAIN] ?: false,
             readingFont = enumOrDefault(p[Keys.READING_FONT], ReadingFont.DEFAULT),
-            tts = TtsPrefs(
-                rate = (p[Keys.TTS_RATE] ?: 1f).coerceIn(TtsPrefs.MIN_RATE, TtsPrefs.MAX_RATE),
-                pitch = (p[Keys.TTS_PITCH] ?: 1f).coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH),
-                voices = TTS_LANGUAGES.mapNotNull { lang -> p[Keys.ttsVoice(lang)]?.let { lang to it } }.toMap(),
-                speakVerseNumbers = p[Keys.TTS_NUMBERS] ?: false,
-            ),
+            tts = TtsPrefsStore.read(p),
         )
     }
 
@@ -121,15 +112,14 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCrossRefFont(value: CrossRefFont) = edit { it[Keys.CROSS_REF_FONT] = value.name }
     suspend fun setNoteSort(value: NoteSort) = edit { it[Keys.NOTE_SORT] = value.name }
     suspend fun setUiScale(value: Float) = edit { it[Keys.UI_SCALE] = UiScale.clamp(value) }
-    suspend fun setTtsRate(value: Float) =
-        edit { it[Keys.TTS_RATE] = value.coerceIn(TtsPrefs.MIN_RATE, TtsPrefs.MAX_RATE) }
-    suspend fun setTtsPitch(value: Float) =
-        edit { it[Keys.TTS_PITCH] = value.coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH) }
-    suspend fun setTtsSpeakNumbers(value: Boolean) = edit { it[Keys.TTS_NUMBERS] = value }
+
+    /** Changes the saved Listen preferences in one step (voices: [setTtsVoice]). */
+    suspend fun updateTts(change: (TtsPrefs) -> TtsPrefs) = edit { TtsPrefsStore.write(it, change(TtsPrefsStore.read(it))) }
 
     /** [voiceName] null = the engine's default voice for that language. */
     suspend fun setTtsVoice(language: String, voiceName: String?) = edit {
-        if (voiceName == null) it.remove(Keys.ttsVoice(language)) else it[Keys.ttsVoice(language)] = voiceName
+        val key = TtsPrefsStore.voice(language)
+        if (voiceName == null) it.remove(key) else it[key] = voiceName
     }
 
     /**
@@ -153,11 +143,9 @@ class SettingsRepository(private val context: Context) {
         p[Keys.BAR_SIZE] = s.barSize.name
         p[Keys.PAPER_GRAIN] = s.paperGrain
         p[Keys.READING_FONT] = s.readingFont.name
-        p[Keys.TTS_RATE] = s.tts.rate.coerceIn(TtsPrefs.MIN_RATE, TtsPrefs.MAX_RATE)
-        p[Keys.TTS_PITCH] = s.tts.pitch.coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH)
-        p[Keys.TTS_NUMBERS] = s.tts.speakVerseNumbers
+        TtsPrefsStore.write(p, s.tts)
         // Voice names are per phone: unknown ones fall back to the best offline voice.
-        s.tts.voices.forEach { (language, voice) -> p[Keys.ttsVoice(language)] = voice }
+        s.tts.voices.forEach { (language, voice) -> p[TtsPrefsStore.voice(language)] = voice }
     }
 
     /** Persists the last read position (verse == 0 means "no focused verse"). */
@@ -185,10 +173,6 @@ class SettingsRepository(private val context: Context) {
 
     /** After an unload: the version must be imported again before it can be read. */
     suspend fun unmarkImported(versionId: String) = edit { it.remove(Keys.imported(versionId)) }
-
-    private companion object {
-        val TTS_LANGUAGES = BibleVersionRegistry.all.map { it.language }.distinct()
-    }
 
     private inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
         name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default

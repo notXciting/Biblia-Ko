@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.biblia.data.AppIconManager
 import com.example.biblia.data.BibleVersionRegistry
+import com.example.biblia.domain.tts.Announcer
+import com.example.biblia.domain.tts.TtsPrefs
 import com.example.biblia.domain.tts.TtsVoice
 import com.example.biblia.domain.tts.VoiceStatus
 import com.example.biblia.data.catalog.BookCatalog
@@ -47,6 +49,9 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     var ttsVoices by mutableStateOf<Map<String, List<TtsVoice>>>(emptyMap()); private set
     var ttsStatus by mutableStateOf<Map<String, VoiceStatus>>(emptyMap()); private set
 
+    /** John 3:16, 3:17 and 4:1 of the current Bible, for the announcement sample. */
+    private var sampleTexts: List<String> = emptyList()
+
     init {
         viewModelScope.launch {
             val versionId = settingsRepo.initial().versionId
@@ -61,6 +66,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             if (john316 != null) {
                 fontPreviewReference = ReferenceFormatter.format(BookCatalog.book(JOHN).displayName, 3, listOf(16))
                 fontPreviewText = john316.text
+            }
+            sampleTexts = listOf(3 to 16, 3 to 17, 4 to 1).map { (chapter, verse) ->
+                runCatching { container.chapterCache.get(versionId, JOHN, chapter) }
+                    .getOrNull()?.verses?.firstOrNull { it.verse == verse }?.text.orEmpty()
             }
         }
     }
@@ -85,9 +94,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setUiScale(value: Float) { viewModelScope.launch { settingsRepo.setUiScale(value) } }
 
-    fun setTtsRate(value: Float) { viewModelScope.launch { settingsRepo.setTtsRate(value) } }
-    fun setTtsPitch(value: Float) { viewModelScope.launch { settingsRepo.setTtsPitch(value) } }
-    fun setTtsSpeakNumbers(value: Boolean) { viewModelScope.launch { settingsRepo.setTtsSpeakNumbers(value) } }
+    fun updateTts(change: (TtsPrefs) -> TtsPrefs) { viewModelScope.launch { settingsRepo.updateTts(change) } }
     fun setTtsVoice(language: String, voiceName: String?) {
         viewModelScope.launch { settingsRepo.setTtsVoice(language, voiceName) }
     }
@@ -96,6 +103,11 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     fun testVoice(language: String) {
         val text = listOfNotNull(fontPreviewReference, fontPreviewText).joinToString(". ")
         container.tts.testVoice(language, text.ifBlank { "John 3:16" })
+    }
+
+    /** Speaks how [prefs] announces a start, the next verse and a new chapter. */
+    fun playAnnounceSample(prefs: TtsPrefs, language: String) {
+        container.tts.testVoice(language, Announcer.sample(prefs.parts, language, sampleTexts))
     }
 
     fun setVerseLayout(value: VerseLayout) {

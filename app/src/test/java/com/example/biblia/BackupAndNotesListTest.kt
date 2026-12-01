@@ -16,7 +16,13 @@ import com.example.biblia.domain.model.ReadingFont
 import com.example.biblia.domain.model.ThemeMode
 import com.example.biblia.domain.model.Verse
 import com.example.biblia.domain.model.VerseNote
+import com.example.biblia.domain.tts.AnnounceParts
+import com.example.biblia.domain.tts.AnnounceStyle
+import com.example.biblia.domain.tts.ChapterAnnounce
+import com.example.biblia.domain.tts.StartAnnounce
+import com.example.biblia.domain.tts.StopPoint
 import com.example.biblia.domain.tts.TtsPrefs
+import com.example.biblia.domain.tts.VerseAnnounce
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -26,7 +32,10 @@ class BackupAndNotesListTest {
 
     private val settings = AppSettings(
         themeMode = ThemeMode.MIDNIGHT, accent = AccentColor.TEAL, fontSizeSp = 22f, uiScale = 1.15f,
-        noteSort = NoteSort.BIBLE, showCrossRefs = false, crossRefFont = CrossRefFont.SANS, barSize = BarSize.COMPACT, paperGrain = true, readingFont = ReadingFont.OPEN_DYSLEXIC, tts = TtsPrefs(rate = 1.25f, voices = mapOf("English" to "en-us-x-iol-local")),
+        noteSort = NoteSort.BIBLE, showCrossRefs = false, crossRefFont = CrossRefFont.SANS, barSize = BarSize.COMPACT, paperGrain = true, readingFont = ReadingFont.OPEN_DYSLEXIC, tts = TtsPrefs(
+            rate = 1.25f, voices = mapOf("English" to "en-us-x-iol-local"), announce = AnnounceStyle.CUSTOM,
+            custom = AnnounceParts(StartAnnounce.CHAPTER, ChapterAnnounce.NONE, VerseAnnounce.VERSE), stopAt = StopPoint.BOOK,
+        ),
     )
     private val backup = BackupData(
         exportedAt = 1_764_000_000_000, appVersion = "2.4.0", settings = settings,
@@ -50,9 +59,22 @@ class BackupAndNotesListTest {
         assertEquals(BarSize.COMPACT, s.barSize)
         assertEquals(true, s.paperGrain)
         assertEquals(ReadingFont.OPEN_DYSLEXIC, s.readingFont)
-        assertEquals(1.25f, s.tts.rate)
+        assertEquals(settings.tts, s.tts)
         assertEquals(mapOf("English" to "en-us-x-iol-local"), s.tts.voices)
         assertEquals("2.4.0", decoded.appVersion)
+    }
+
+    @Test
+    fun olderListenSettingIsReadSafely() {
+        fun style(settings: String) =
+            BackupCodec.decode("{\"app\":\"biblia-ko\",\"format\":1,\"settings\":{$settings}}").settings!!.tts.announce
+        assertEquals(AnnounceStyle.NUMBERS, style("\"ttsSpeakVerseNumbers\":true"))
+        assertEquals(AnnounceStyle.GUIDED, style("\"ttsSpeakVerseNumbers\":false")) // maybe never chosen
+        assertEquals(AnnounceStyle.GUIDED, style(""))
+        assertEquals(AnnounceStyle.TEXT_ONLY, style("\"ttsSpeakVerseNumbers\":true,\"ttsAnnounce\":\"TEXT_ONLY\""))
+        // On the phone, an explicit "off" is kept.
+        assertEquals(AnnounceStyle.TEXT_ONLY, AnnounceStyle.fromLegacy(false))
+        assertEquals(AnnounceStyle.GUIDED, AnnounceStyle.fromLegacy(null))
     }
 
     @Test

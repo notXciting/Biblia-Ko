@@ -73,11 +73,13 @@ fun SettingsPageScreen(
                     status = vm.ttsStatus,
                     onRefresh = { vm.refreshVoices() },
                     onVoiceHelp = { language, status -> vm.showVoiceHelp(language, status) },
-                    onRate = { vm.setTtsRate(it) },
-                    onPitch = { vm.setTtsPitch(it) },
+                    onChange = vm::updateTts,
                     onVoice = { language, name -> vm.setTtsVoice(language, name) },
-                    onSpeakNumbers = { vm.setTtsSpeakNumbers(it) },
                     onTest = { vm.testVoice(BibleVersionRegistry.byId(settings.versionId).language) },
+                    language = BibleVersionRegistry.byId(settings.versionId).language,
+                    onSample = {
+                        vm.playAnnounceSample(settings.tts, BibleVersionRegistry.byId(settings.versionId).language)
+                    },
                     showTitle = false,
                 )
                 SettingsPage.APP -> AppPage(vm, settings)

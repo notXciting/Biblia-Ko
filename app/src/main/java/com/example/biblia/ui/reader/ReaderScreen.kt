@@ -46,7 +46,7 @@ import com.example.biblia.domain.tts.TtsController
 import com.example.biblia.domain.tts.TtsState
 import com.example.biblia.domain.tts.TtsStatus
 import com.example.biblia.perf.VersePerf
-import com.example.biblia.ui.listen.ListenBar
+import com.example.biblia.ui.listen.ListenPlayer
 import kotlinx.coroutines.launch
 
 /**
@@ -232,20 +232,13 @@ private fun ReaderBody(
             modifier = Modifier.align(Alignment.BottomCenter),
             barSize = settings.barSize,
         )
-        ListenBar(
+        ListenPlayer(
             visible = listening && vm.selectedVerses.isEmpty(),
-            reference = if (tts.verse > 0) {
-                ReferenceFormatter.format(BookCatalog.book(tts.book).displayName, tts.chapter, (tts.verse..tts.verseEnd).toList())
-            } else "",
-            shortReference = if (tts.verse > 0) {
-                ReferenceFormatter.format(BookCatalog.book(tts.book).displayShortName, tts.chapter, (tts.verse..tts.verseEnd).toList())
-            } else "",
-            playing = tts.status == TtsStatus.PLAYING,
-            onPlayPause = { if (tts.status == TtsStatus.PLAYING) listen.pause() else listen.resume() },
-            onPrevious = { listen.previous() },
-            onNext = { listen.next() },
-            onStop = { listen.stop() },
-            barSize = settings.barSize,
+            tts = tts,
+            listen = listen,
+            settings = settings,
+            language = vm.version.language,
+            onChange = vm::updateTts,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()

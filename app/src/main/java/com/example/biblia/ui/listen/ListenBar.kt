@@ -7,20 +7,25 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,7 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,6 +56,10 @@ fun ListenBar(
     /** Same reference with the short book name, used when [reference] doesn't fit. */
     shortReference: String,
     playing: Boolean,
+    /** Sleep timer minutes left (0 = finishing the verse), or null when it's off. */
+    sleepMinutesLeft: Int?,
+    /** Tapping the text opens the quick settings (no room for another button). */
+    onOpenSettings: () -> Unit,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -79,15 +90,22 @@ fun ListenBar(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 20.dp, end = 6.dp, top = vertical, bottom = vertical),
+                modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = vertical, bottom = vertical),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(if (playing) R.string.listen_reading else R.string.listen_paused),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                    )
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(
+                            onClickLabel = stringResource(R.string.listen_quick_title),
+                            role = Role.Button,
+                            onClick = onOpenSettings,
+                        )
+                        .heightIn(min = 48.dp)
+                        .padding(start = 8.dp),
+                ) {
+                    ListenLabel(playing, sleepMinutesLeft)
                     FittingText(
                         full = reference,
                         short = shortReference,
@@ -116,5 +134,31 @@ fun ListenBar(
                 }
             }
         }
+    }
+}
+
+/** "Binabasa ang" / "Naka-pause", or the time left on the sleep timer. */
+@Composable
+private fun ListenLabel(playing: Boolean, sleepMinutesLeft: Int?) {
+    val color = MaterialTheme.colorScheme.primary
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = if (sleepMinutesLeft == null) Icons.Rounded.Tune else Icons.Rounded.Bedtime,
+            contentDescription = if (sleepMinutesLeft == null) null else stringResource(R.string.sleep_title),
+            tint = color,
+            modifier = Modifier.size(14.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = when {
+                !playing -> stringResource(R.string.listen_paused)
+                sleepMinutesLeft != null -> stringResource(R.string.sleep_minutes, sleepMinutesLeft)
+                else -> stringResource(R.string.listen_reading)
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

@@ -17,12 +17,16 @@ import java.util.Locale
  * voice follows the version's language. All state lives on [scope] (Main in
  * the app); engine callbacks are re-posted there and matched by utterance id,
  * so a stale "done" from a flushed utterance never advances the queue.
+ * The sleep timer and [StopPoint] PAUSE after a verse instead of stopping, so
+ * the place is kept; resuming then moves on instead of repeating that verse.
  */
 class TtsController(
     private val engineFactory: (TtsEngine.Listener) -> TtsEngine,
     private val focus: PlaybackFocus,
     private val source: ChapterTextSource,
     private val scope: CoroutineScope,
+    /** Turned off whenever reading stops. */
+    val sleepTimer: SleepTimer,
 ) {
     private val _state = MutableStateFlow(TtsState())
     val state: StateFlow<TtsState> = _state
@@ -39,6 +43,14 @@ class TtsController(
     private var verses: List<Verse> = emptyList() // non-empty verses only
     private var spanEnds: Map<Int, Int> = emptyMap() // combined verses ("1-2")
     private var index = 0
+        set(value) {
+            field = value
+            finished = false
+        }
+    /** Paused after the current verse was read to its end; moving anywhere clears it. */
+    private var finished = false
+    /** Extra announcement owed to the next verse spoken. */
+    private var cue = AnnounceCue.NONE
     private var utterance = 0
     private var currentId: String? = null
     private var errors = 0
@@ -70,13 +82,16 @@ class TtsController(
 
     /** Starts at [verse] (or the next non-empty one) of [book]:[chapter]. */
     fun play(version: BibleVersion, book: Int, chapter: Int, verse: Int): Unit = command {
+        if (status != TtsStatus.PLAYING) sleepTimer.takeExpired()
         silence()
         val voice = resolve(version.language) ?: return@command
         if (!focus.start(focusListener)) { halt(); return@command }
         this.version = version
         locale = voice.first
         offline = voice.second
-        if (load(book, chapter, verse = verse)) speakCurrent() else halt()
+        if (!load(book, chapter, verse = verse)) { halt(); return@command }
+        cue = AnnounceCue.START
+        speakCurrent()
     }
 
     fun pause(): Unit = pause(keepFocus = false)
@@ -84,7 +99,9 @@ class TtsController(
     fun resume(): Unit = command {
         if (status != TtsStatus.PAUSED) return@command
         resumeOnFocus = false
-        if (focus.start(focusListener)) speakCurrent()
+        sleepTimer.takeExpired() // ran out while paused: don't stop again after one verse
+        if (!focus.start(focusListener)) return@command
+        if (finished && !advance()) halt() else speakCurrent()
     }
 
     fun stop() {
@@ -96,19 +113,22 @@ class TtsController(
     private fun halt() {
         silence()
         resumeOnFocus = false
+        finished = false
+        cue = AnnounceCue.NONE
+        sleepTimer.set(null)
         focus.stop()
         _state.value = TtsState(voiceProblem = _state.value.voiceProblem)
     }
 
     fun next(): Unit = command {
         if (index < verses.lastIndex) index++
-        else ChapterSteps.next(book, chapter)?.let { (b, c) -> if (!load(b, c)) return@command } ?: return@command
+        else ChapterSteps.next(book, chapter)?.let { (b, c) -> if (!enter(b, c)) return@command } ?: return@command
         continueAt()
     }
 
     fun previous(): Unit = command {
         if (index > 0) index--
-        else ChapterSteps.previous(book, chapter)?.let { (b, c) -> if (!load(b, c, atEnd = true)) return@command }
+        else ChapterSteps.previous(book, chapter)?.let { (b, c) -> if (!enter(b, c, atEnd = true)) return@command }
             ?: return@command
         continueAt()
     }
@@ -119,12 +139,14 @@ class TtsController(
         command {
             val wasPlaying = status == TtsStatus.PLAYING
             val currentVerse = verses.getOrNull(index)?.verse ?: 1
+            val wasFinished = finished
             silence()
             val voice = resolve(newVersion.language) ?: return@command
             version = newVersion
             locale = voice.first
             offline = voice.second
             if (!load(book, chapter, verse = currentVerse)) { halt(); return@command }
+            finished = wasFinished
             if (wasPlaying) speakCurrent() else publish(TtsStatus.PAUSED)
         }
     }
@@ -192,11 +214,35 @@ class TtsController(
         if (id != currentId || status != TtsStatus.PLAYING) return
         errors = if (ok) 0 else errors + 1
         if (errors >= MAX_ERRORS) { stop(); return }
-        command {
-            if (index < verses.lastIndex) { index++; speakCurrent(); return@command }
-            val next = ChapterSteps.next(book, chapter)
-            if (next != null && load(next.first, next.second)) speakCurrent() else halt()
+        if (sleepTimer.takeExpired() || atStopPoint()) {
+            finished = true
+            resumeOnFocus = false
+            pauseNow(keepFocus = false)
+            return
         }
+        command { if (advance()) speakCurrent() else halt() }
+    }
+
+    private fun atStopPoint(): Boolean = index >= verses.lastIndex && when (prefs.stopAt) {
+        StopPoint.NEVER, StopPoint.REPEAT_CHAPTER -> false
+        StopPoint.CHAPTER -> true
+        StopPoint.BOOK -> ChapterSteps.next(book, chapter)?.first != book
+    }
+
+    /** Moves past the current verse, also into the next chapter. False = nothing left to read. */
+    private suspend fun advance(): Boolean {
+        if (index < verses.lastIndex) { index++; return true }
+        if (prefs.stopAt == StopPoint.REPEAT_CHAPTER) return enter(book, chapter)
+        val (b, c) = ChapterSteps.next(book, chapter) ?: return false
+        return enter(b, c)
+    }
+
+    /** [load]s another chapter and announces it (with the book's name if that changed). */
+    private suspend fun enter(b: Int, c: Int, atEnd: Boolean = false): Boolean {
+        val from = book
+        if (!load(b, c, atEnd)) return false
+        cue = maxOf(cue, if (book != from) AnnounceCue.BOOK else AnnounceCue.CHAPTER)
+        return true
     }
 
     private fun speakCurrent() {
@@ -206,7 +252,10 @@ class TtsController(
         val id = "verse-" + ++utterance
         currentId = id
         publish(TtsStatus.PLAYING)
-        val text = if (prefs.speakVerseNumbers) VerseSpans.label(verse.verse, spanEnds) + ". " + verse.text else verse.text
+        val end = VerseSpans.end(verse.verse, spanEnds)
+        val phrase = Announcer.phrase(prefs.parts, cue, v.language, book, chapter, verse.verse, end)
+        cue = AnnounceCue.NONE
+        val text = Announcer.join(phrase, verse.text)
         e.speak(text, id, locale, pickVoice(offline, v.language), prefs.rate, prefs.pitch)
     }
 

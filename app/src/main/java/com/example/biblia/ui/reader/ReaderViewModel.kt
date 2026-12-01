@@ -17,6 +17,7 @@ import com.example.biblia.domain.model.BookNameLanguage
 import com.example.biblia.domain.model.ChapterContent
 import com.example.biblia.domain.model.HighlightColor
 import com.example.biblia.domain.reference.ReferenceFormatter
+import com.example.biblia.domain.tts.TtsPrefs
 import com.example.biblia.domain.tts.TtsStatus
 import com.example.biblia.domain.model.VerseReference
 import com.example.biblia.domain.model.NoteVerses
@@ -276,6 +277,11 @@ class ReaderViewModel(private val container: AppContainer) : ViewModel() {
         val start = selectedVerses.minOrNull() ?: topVerse.takeIf { it > 0 } ?: 1
         selectedVerses = emptySet()
         container.tts.play(version, book, chapter, start)
+    }
+
+    /** Quick settings in the Listen player. */
+    fun updateTts(change: (TtsPrefs) -> TtsPrefs) {
+        container.applicationScope.launch { settingsRepo.updateTts(change) }
     }
 
     /**

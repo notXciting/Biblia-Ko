@@ -69,8 +69,14 @@ data class TtsPrefs(
     val pitch: Float = 1f,
     /** language ("Tagalog"/"English") -> voice name; missing = engine default. */
     val voices: Map<String, String> = emptyMap(),
-    val speakVerseNumbers: Boolean = false,
+    val announce: AnnounceStyle = AnnounceStyle.DEFAULT,
+    /** Used when [announce] is CUSTOM (kept while another style is chosen). */
+    val custom: AnnounceParts = AnnounceStyle.DEFAULT.parts!!,
+    val stopAt: StopPoint = StopPoint.NEVER,
 ) {
+    /** What to announce, whichever way it was chosen. */
+    val parts: AnnounceParts get() = announce.parts ?: custom
+
     companion object {
         const val MIN_RATE = 0.75f
         const val MAX_RATE = 1.5f

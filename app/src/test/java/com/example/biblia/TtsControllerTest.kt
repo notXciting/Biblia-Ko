@@ -2,8 +2,10 @@ package com.example.biblia
 
 import com.example.biblia.data.BibleVersionRegistry
 import com.example.biblia.domain.model.Verse
+import com.example.biblia.domain.tts.AnnounceStyle
 import com.example.biblia.domain.tts.ChapterTextSource
 import com.example.biblia.domain.tts.PlaybackFocus
+import com.example.biblia.domain.tts.SleepTimer
 import com.example.biblia.domain.tts.TtsController
 import com.example.biblia.domain.tts.TtsEngine
 import com.example.biblia.domain.tts.TtsPrefs
@@ -75,7 +77,9 @@ class TtsControllerTest {
         missing: Set<String> = emptySet(),
         voices: List<TtsVoice>? = OFFLINE_VOICES,
         initOk: Boolean = true,
-    ) = TtsController({ l -> FakeEngine(l, missing, voices, initOk).also { engine = it } }, focus, source, this)
+    ) = TtsController(
+        { l -> FakeEngine(l, missing, voices, initOk).also { engine = it } }, focus, source, this, SleepTimer { 0L },
+    ).apply { updatePrefs(TtsPrefs(announce = AnnounceStyle.TEXT_ONLY)) }
 
     private fun TestScope.finishAndAdvance(times: Int = 1) = repeat(times) {
         engine.finishLast()
@@ -109,10 +113,10 @@ class TtsControllerTest {
         advanceUntilIdle()
         assertEquals("a", texts().last())
         assertEquals(1 to 2, tts.state.value.verse to tts.state.value.verseEnd)
-        tts.updatePrefs(TtsPrefs(speakVerseNumbers = true))
+        tts.updatePrefs(TtsPrefs(announce = AnnounceStyle.NUMBERS))
         tts.play(mbb, 1, 1, 1)
         advanceUntilIdle()
-        assertEquals("1-2. a", texts().last())
+        assertEquals("1 hanggang 2. a", texts().last())
     }
 
     @Test
@@ -237,7 +241,7 @@ class TtsControllerTest {
     @Test
     fun nextPreviousPauseResumeAndVerseNumbers() = runTest {
         val tts = controller()
-        tts.updatePrefs(TtsPrefs(speakVerseNumbers = true))
+        tts.updatePrefs(TtsPrefs(announce = AnnounceStyle.NUMBERS))
         tts.play(kjv, 2, 1, 1)
         advanceUntilIdle()
         assertEquals("1. kjv 2:1:1", texts().last())
