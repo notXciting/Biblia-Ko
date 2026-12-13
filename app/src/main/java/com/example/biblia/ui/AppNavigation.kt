@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +31,7 @@ import com.example.biblia.ui.settings.LicensesScreen
 import com.example.biblia.ui.settings.SettingsPage
 import com.example.biblia.ui.settings.SettingsPageScreen
 import com.example.biblia.ui.settings.SettingsScreen
+import com.example.biblia.ui.votd.VerseOfDayScreen
 
 private const val TAG = "VERSE_NAV"
 
@@ -41,6 +43,7 @@ object Routes {
     const val NOTES = "notes"
     const val BIBLES = "bibles"
     const val LICENSES = "licenses"
+    const val VERSE_OF_DAY = "verse-of-day"
 }
 
 /** Material "emphasized decelerate" / "accelerate" curves. */
@@ -58,6 +61,14 @@ private const val EXIT_MS = 180
 @Composable
 fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    // A notification or widget may ask for the Verse of the Day page.
+    val verseOfDayRequested by container.navigationBus.verseOfDay.collectAsStateWithLifecycle()
+    LaunchedEffect(verseOfDayRequested) {
+        if (verseOfDayRequested) {
+            navController.navigate(Routes.VERSE_OF_DAY) { launchSingleTop = true }
+            container.navigationBus.consumeVerseOfDay()
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = Routes.READER,
@@ -74,6 +85,7 @@ fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modif
                 onOpenSelection = { navController.navigate(Routes.SELECTION) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenNotes = { navController.navigate(Routes.NOTES) },
+                onOpenVerseOfDay = { navController.navigate(Routes.VERSE_OF_DAY) },
                 onOpenBibles = { navController.navigate(Routes.BIBLES) },
             )
         }
@@ -184,6 +196,24 @@ fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modif
                 onBack = { navController.popBackStack() },
                 // "Go to verse": the request is already on the bus, the reader applies it.
                 onOpenReader = { navController.popBackStack(Routes.READER, inclusive = false) },
+            )
+        }
+        composable(
+            Routes.VERSE_OF_DAY,
+            enterTransition = {
+                slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it / 8 } +
+                    fadeIn(tween(ENTER_MS / 2))
+            },
+            popExitTransition = {
+                slideOutHorizontally(tween(EXIT_MS, easing = Accelerate)) { it / 8 } +
+                    fadeOut(tween(EXIT_MS))
+            },
+        ) {
+            VerseOfDayScreen(
+                container = container,
+                settings = settings,
+                onBack = { navController.popBackStack() },
+                onOpenBible = { navController.popBackStack(Routes.READER, inclusive = false) },
             )
         }
     }

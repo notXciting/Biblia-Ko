@@ -23,6 +23,7 @@ import com.example.biblia.data.user.NoteRepository
 import com.example.biblia.data.user.UserDatabase
 import com.example.biblia.data.tts.AndroidPlaybackFocus
 import com.example.biblia.data.tts.AndroidTtsEngine
+import com.example.biblia.data.votd.VerseOfDayRepository
 import com.example.biblia.domain.tts.SleepTimer
 import com.example.biblia.domain.tts.TtsController
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,9 @@ class AppContainer(context: Context) {
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val chapterCache = ChapterCache(bibleRepository)
+
+    /** Today's curated verse, resolved against the currently open Bible. */
+    val verseOfDay = VerseOfDayRepository(appContext, settingsRepository, chapterCache)
 
     /** User data (highlights): separate DB that is never destructively migrated. */
     val userDatabase: UserDatabase = UserDatabase.build(appContext)

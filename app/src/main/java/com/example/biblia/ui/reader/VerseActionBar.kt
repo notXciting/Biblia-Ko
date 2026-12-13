@@ -2,17 +2,12 @@ package com.example.biblia.ui.reader
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,10 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.FormatColorReset
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,12 +33,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.biblia.R
 import com.example.biblia.domain.model.HighlightColor
+import com.example.biblia.ui.components.HighlightPickerRow
 
 /**
  * Verse selection panel: reference header, highlighter colors, and actions
@@ -112,7 +103,7 @@ fun VerseActionBar(
                     }
                 }
                 Spacer(Modifier.height(12.dp))
-                HighlightRow(activeColor, anyHighlighted, onHighlight, onRemoveHighlight)
+                HighlightPickerRow(activeColor, anyHighlighted, onHighlight, onRemoveHighlight)
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(top = 14.dp, bottom = 12.dp, end = 12.dp),
@@ -131,58 +122,6 @@ fun VerseActionBar(
                 }
                 footer()
             }
-        }
-    }
-}
-
-@Composable
-private fun HighlightRow(
-    active: HighlightColor?,
-    anyHighlighted: Boolean,
-    onHighlight: (HighlightColor) -> Unit,
-    onRemove: () -> Unit,
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HighlightColor.entries.forEach { color ->
-            Swatch(color, selected = color == active, onClick = { onHighlight(color) })
-        }
-        AnimatedVisibility(visible = anyHighlighted, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline), CircleShape)
-                    .clickable(onClick = onRemove),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.FormatColorReset,
-                    contentDescription = stringResource(R.string.verse_action_remove_highlight),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun Swatch(color: HighlightColor, selected: Boolean, onClick: () -> Unit) {
-    val scale by animateFloatAsState(if (selected) 1.12f else 1f, label = "swatch")
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(36.dp)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(CircleShape)
-            .background(Color(color.argb))
-            .clickable(onClick = onClick),
-    ) {
-        if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color(0xFF3A3328), modifier = Modifier.size(20.dp))
         }
     }
 }

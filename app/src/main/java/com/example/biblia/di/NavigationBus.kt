@@ -26,6 +26,9 @@ class NavigationBus {
     private val _request = MutableStateFlow<OpenVerseRequest?>(null)
     val request: StateFlow<OpenVerseRequest?> = _request.asStateFlow()
 
+    private val _verseOfDay = MutableStateFlow(false)
+    val verseOfDay: StateFlow<Boolean> = _verseOfDay.asStateFlow()
+
     fun open(request: OpenVerseRequest) {
         VersePerf.stage("bus publish")
         if (BuildConfig.DEBUG) Log.d(VERSE_NAV_TAG, "Bus published: " + request)
@@ -34,6 +37,15 @@ class NavigationBus {
 
     fun consume() {
         _request.value = null
+    }
+
+    /** A notification or widget asked for the Verse of the Day page. */
+    fun openVerseOfDay() {
+        _verseOfDay.value = true
+    }
+
+    fun consumeVerseOfDay() {
+        _verseOfDay.value = false
     }
 
     companion object {

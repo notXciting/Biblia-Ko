@@ -2,4 +2,9 @@
 <resources>
     <!-- Debug builds install beside the real app (applicationIdSuffix ".debug"). -->
     <string name="app_name">Biblia Ko (Debug)</string>
+    <!-- Make the debug widgets distinguishable in the home-screen widget picker. -->
+    <string name="votd_widget_small_name">Talata ng Araw (Debug) (2×2)</string>
+    <string name="votd_widget_wide_name">Talata ng Araw (Debug) (4×2)</string>
+    <string name="votd_widget_small_description">Isang talata bawat araw (Debug) (2×2)</string>
+    <string name="votd_widget_wide_description">Isang talata bawat araw (Debug) (4×2)</string>
 </resources>

@@ -24,6 +24,7 @@ import com.example.biblia.domain.model.NoteVerses
 import com.example.biblia.domain.model.VerseSpans
 import com.example.biblia.domain.model.VersionMeta
 import com.example.biblia.perf.VersePerf
+import com.example.biblia.widget.VerseOfDayWidgets
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -267,6 +268,9 @@ class ReaderViewModel(private val container: AppContainer) : ViewModel() {
         pendingTarget = book to chapter
         jumpId++
         settingsRepo.setVersionId(v.id)
+        // The widget is part of this install: refresh it right away instead of
+        // waiting for the next daily update.
+        container.applicationScope.launch { VerseOfDayWidgets.updateAll(container.appContext) }
         persistPosition()
         reloadMeta()
         loadCurrent()

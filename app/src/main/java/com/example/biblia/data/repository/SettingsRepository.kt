@@ -35,6 +35,9 @@ class SettingsRepository(private val context: Context) {
     /** Automatic backup: kept on this phone only, so outside [AppSettings]. */
     val autoBackup = AutoBackupSettings(context)
 
+    /** Daily Verse of the Day reminder: device state, outside [AppSettings]. */
+    val votd = VotdSettings(context)
+
     private object Keys {
         val APP_LANGUAGE = stringPreferencesKey("app_language")
         val APP_ICON = stringPreferencesKey("app_icon")
@@ -57,6 +60,8 @@ class SettingsRepository(private val context: Context) {
         val BAR_SIZE = stringPreferencesKey("bar_size")
         val PAPER_GRAIN = booleanPreferencesKey("paper_grain")
         val READING_FONT = stringPreferencesKey("reading_font")
+        /** One-time replacement of the old 1984 NIV data with the 2011 text. */
+        val NIV_2011_MIGRATED = booleanPreferencesKey("niv_2011_migrated")
         fun imported(versionId: String) = booleanPreferencesKey("imported_" + versionId)
     }
 
@@ -158,6 +163,11 @@ class SettingsRepository(private val context: Context) {
     /** Format of the FTS rows on disk (0 = before joined compounds were indexed). */
     suspend fun searchIndexFormat(): Int = context.settingsStore.data.first()[Keys.SEARCH_INDEX_FORMAT] ?: 0
     suspend fun setSearchIndexFormat(value: Int) = edit { it[Keys.SEARCH_INDEX_FORMAT] = value }
+
+    /** Device-state flag: the old NIV data was discarded for the 2011 text. */
+    suspend fun isNiv2011Migrated(): Boolean =
+        context.settingsStore.data.first()[Keys.NIV_2011_MIGRATED] ?: false
+    suspend fun markNiv2011Migrated() = edit { it[Keys.NIV_2011_MIGRATED] = true }
 
     suspend fun markImported(versionId: String) = edit { it[Keys.imported(versionId)] = true }
 

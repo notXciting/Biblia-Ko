@@ -333,4 +333,40 @@
     <string name="sleep_finishing">Ubos na ang oras. Tatapusin lang ang talata.</string>
     <string name="listen_quick_title">Mga setting ng pakikinig</string>
     <string name="listen_next_verse_hint">Magkakabisa ang bilis at mga sasabihin sa susunod na talata.</string>
+
+    <!-- ===== Talata ng Araw ===== -->
+    <string name="votd_title">Talata ng Araw</string>
+    <string name="votd_bar_label">Araw-araw</string>
+    <string name="votd_open_in_bible">Buksan sa Biblia</string>
+    <string name="votd_error">Hindi ma-load ang talata ngayon.</string>
+    <string name="action_retry">Subukan muli</string>
+    <string name="action_done">Tapos</string>
+    <string name="votd_reminder_title">Araw-araw na paalala</string>
+    <string name="votd_reminder_hint">Isang talata sa napiling oras.</string>
+    <string name="votd_reminder_permission_hint">Kailangan ng pahintulot sa notification.</string>
+    <string name="votd_reminder_time">Oras: %1$s</string>
+    <string name="votd_reminder_permission_denied">Kailangan ang pahintulot sa notification para makapagpadala ng paalala.</string>
+    <string name="votd_reminder_blocked">Naka-block ang mga notification sa Settings ng telepono.</string>
+    <string name="votd_reminder_open_settings">Buksan ang settings</string>
+    <string name="votd_reminder_test">Subukan ang notification</string>
+    <string name="votd_notification_channel_desc">Isang talata bawat araw</string>
+    <string name="votd_widget_small_name">Talata ng Araw (2×2)</string>
+    <string name="votd_widget_wide_name">Talata ng Araw (4×2)</string>
+    <string name="votd_widget_small_description">Isang talata bawat araw (2×2)</string>
+    <string name="votd_widget_wide_description">Isang talata bawat araw (4×2)</string>
+    <string name="votd_widget_unavailable">Buksan ang Biblia Ko para ihanda ang Biblia.</string>
+    <string name="votd_widget_quote">“</string>
+    <string name="action_open">Buksan</string>
+    <string name="votd_previous_day">Nakaraang araw</string>
+    <string name="votd_next_day">Susunod na araw</string>
+    <string name="votd_saved_toast">Na-save</string>
+    <string name="votd_removed_toast">Naalis sa save</string>
+    <string name="votd_highlight_color_title">Piliin ang kulay ng highlight</string>
+    <string name="cd_votd_save">I-save sa Mga Marka</string>
+    <string name="cd_votd_remove">Alisin sa Mga Marka</string>
+    <string name="widget_theme_title">Tema ng widget</string>
+    <string name="widget_theme_hint">Itsura ng Talata ng Araw sa home screen.</string>
+    <string name="widget_theme_follow">Sundan ang app</string>
+    <string name="widget_theme_dark">Madilim</string>
+    <string name="widget_theme_transparent">Transparent</string>
 </resources>

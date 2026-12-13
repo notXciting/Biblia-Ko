@@ -20,19 +20,28 @@
   <img src="docs/screenshots/compare.png" width="200" alt="Compare a passage across versions">
 </p>
 
-Biblia Ko works **completely offline**. It needs no account and no internet, and asks for **no permissions** (internet, storage, location, and so on). It bundles eleven translations (two Tagalog, nine English), searches across the whole Bible quickly, opens any verse instantly, and can **read the Bible aloud** in Tagalog or English using your phone's built-in offline voices.
+Biblia Ko works **completely offline**. It needs no account and no internet, and asks for **no permissions by default** (no internet, storage, location, and so on). The only optional exception is the daily Verse of the Day reminder, which needs Android's notification permission on Android 13+. It bundles eleven translations (two Tagalog, nine English), searches across the whole Bible quickly, opens any verse instantly, and can **read the Bible aloud** in Tagalog or English using your phone's built-in offline voices.
+
+> **New in 5.1.0:** **Verse of the Day** — a daily verse page with past-day browsing, a heart and five-color highlight picker synced with the reader, **2×2 and 4×2 home-screen widgets** with Follow app / Dark / Transparent themes and a midnight refresh, and an optional daily reminder with Share, Copy and Open actions. **The NIV is now the 2011 text**; the old 1984 data is replaced once after updating.
 
 ## Features
 
 ### Reading
 - **Eleven Bible versions** in Tagalog and English, switchable at any time. The reader **stays on the verse you are reading** when you switch.
 - **Load only the Bibles you use.** The version picker lists your loaded Bibles for one-tap switching; **Manage Bibles** shows all eleven with their size, so you can load or remove any of them (about 8 MB each). Highlights and notes are never affected.
-- **Swipe between chapters**, or use the reading bar at the bottom (previous/next chapter, My Study, Listen), which slides away while you read. Choose compact, normal or large bars in Settings. Your place is remembered between sessions.
+- **Swipe between chapters**, or use the reading bar at the bottom (previous/next chapter, My Study, Verse of the Day, Listen), which slides away while you read. Choose compact, normal or large bars in Settings. Your place is remembered between sessions.
 - **The book and verse always fit** in the top bar: on small screens or large text sizes it switches to the short book name (e.g. *1 Tes 4:16*).
 - **Combined verses are labelled as ranges.** Where a translation merges verses (common in the Tagalog versions), the reader shows e.g. Ruth 1:**1-2**. References, highlights, Compare and Listen all use the full range.
 - **Two verse layouts:** a flowing *Paragraph* or *Verse by verse*, each verse on its own line.
 - **Seven reading fonts:** Merriweather (default), Lora, EB Garamond, Noto Sans, Atkinson Hyperlegible, OpenDyslexic, or your phone's serif font. Your choice is used for Bible text, headings, notes, highlights and search results. All of them work offline.
 - Adjustable **font size** and **line spacing**. One live preview in Settings shows your font, size, spacing and verse layout together.
+
+### Verse of the Day
+- Open **Talata ng Araw** from the reading bar for one verse each day, taken from the Bible you are reading. The page, the notification and the home-screen widgets all show the same verse for the day.
+- **Browse past days** with the arrows beside the date; the date and verse update. Tap the heart to save or remove the verse (it is stored as a highlight and also appears in **My Study → Highlights**). The color dot beside it shows the current highlight color and opens the five-color picker; the reader and this page stay in sync.
+- **Two home-screen widgets:** 2×2 and 4×2, in light and dark, following the app's theme and accent. They refresh around midnight and whenever you open the app. Choose **Follow app**, **Dark** or **Transparent** under Settings → Appearance → Widget theme. Tap a widget to open the Verse of the Day page.
+- **Optional daily reminder:** choose a time and get one notification a day. It is off by default; on Android 13+ the app asks for the notification permission only when you turn it on. The notification expands to the full verse and has **Share**, **Copy** and **Open** actions. It works offline.
+- **Open in Bible** is the wide primary button, with icon-only **Copy** and **Share** buttons beside it. Copy and Share use the verse in quotes followed by the reference and version on its own line, e.g. *“…”* then *1 Corinto 16:14 · MBB12*.
 
 ### Listen (read aloud, offline)
 - Tap the **headphones** button to have the Bible read aloud, verse by verse, using your phone's own text-to-speech. It works **without internet**: only installed, offline voices are ever used.
@@ -142,7 +151,7 @@ v5.0.0 has a new app ID (`io.github.notxciting.bibliako`) and signing key, so An
 | **HCSB** | Holman Christian Standard Bible | English | © 2004 Holman Bible Publishers |
 | **KJV** | King James Version | English | Public domain |
 | **NASB** | New American Standard Bible (1995) | English | © 1960–1995 The Lockman Foundation |
-| **NIV** | New International Version | English | © 1973, 1978, 1984, 2011 Biblica, Inc. |
+| **NIV** | New International Version (2011) | English | © 1973, 1978, 1984, 2011 Biblica, Inc. |
 | **NKJV** | New King James Version | English | © 1982 Thomas Nelson |
 | **NLT** | New Living Translation | English | © 1996, 2004, 2015 Tyndale House Foundation |
 
@@ -161,6 +170,8 @@ The bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.or
 | Storage | Room (SQLite) with an **FTS4** full-text index; Preferences DataStore |
 | Concurrency | Kotlin Coroutines & Flow |
 | Read aloud | Android `TextToSpeech` (on-device voices only), audio focus |
+| Verse of the Day | Curated daily rotation; Jetpack Glance widgets (2×2, 4×2) |
+| Daily reminder | WorkManager, opt-in notification |
 | Architecture | MVVM, manual dependency injection (`AppContainer`) |
 | Build | Gradle 8.13 (Kotlin DSL), AGP 8.13, KSP, R8 minification |
 
@@ -170,6 +181,7 @@ The bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.or
 - **Fast navigation:** the reader pages over a flat index of all 1,189 chapters. Jumping to a verse first loads the target chapter into a shared in-memory cache, so the reader's first frame already shows the text.
 - **Fast, compact search:** each version has its own lean full-text index that stores no second copy of the text. Results come back in Bible order straight from the index and stop at the result limit, so even very common words return in well under a second.
 - **Read aloud:** a pure-Kotlin `TtsController` queues one verse at a time and follows the reader across chapters and books. The Android speech engine and audio focus sit behind small interfaces, so the logic is unit-tested on the JVM, including announcements, the sleep timer, stopping points, offline-voice selection and missing-engine handling.
+- **Verse of the Day:** a curated rotation of 486 references is picked from the local date, so the page, notification and both widgets show the same verse all day. The optional reminder is a self-rescheduling WorkManager job; the widgets are drawn with Glance using the app's theme and accent (or the Follow app / Dark / Transparent widget theme), refresh around midnight, and follow the selected Bible.
 - **Safe automatic backups:** the app saves through Android's folder picker, with no background service or storage permission. It reads each new backup back before deleting an old one, never backs up when there are no notes or highlights, and deletes only automatic backups made by the same install.
 - **Your data is kept separate:** highlights and notes live in their own database (`user.db`) and can be exported to a JSON backup, so updating or re-importing a Bible never touches them. Schema changes there always use a real migration.
 
@@ -201,11 +213,13 @@ On Windows, use `gradlew.bat`. To run a single test class:
 
 ```
 app/src/main/java/com/example/biblia/
-├── data/        Room databases, XML import, repositories, backups, speech engine, version registry, app-icon switching
+├── data/        Room databases, XML import, repositories, backups, speech engine, version registry, app-icon switching, Verse of the Day
 ├── di/          AppContainer (manual DI) and the reader navigation bus
-├── domain/      Models and testable logic: references, search, Listen, backups
-└── ui/          Compose screens: reader, Listen player, selection and search, My Study, Manage Bibles, settings, theme
+├── domain/      Models and testable logic: references, search, Listen, backups, Verse of the Day
+├── ui/          Compose screens: reader, Listen player, selection and search, My Study, Verse of the Day, Manage Bibles, settings, theme
+└── widget/      Glance home-screen widgets (2×2 and 4×2)
 app/src/main/assets/bibles/     Bundled Bible XML files
+app/src/main/assets/votd/       Curated Verse of the Day rotation
 app/src/main/assets/crossrefs/  Cross-reference data
 app/src/main/assets/licenses/   Font licenses
 app/src/main/res/font/          Bundled reading fonts

@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.notxciting.bibliako"
         minSdk = 24
         targetSdk = 35
-        versionCode = 15
-        versionName = "5.0.0"
+        versionCode = 16
+        versionName = "5.1.0"
     }
 
     testOptions {
@@ -137,6 +137,11 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.androidx.glance)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.junit)
     testImplementation(libs.kxml2)

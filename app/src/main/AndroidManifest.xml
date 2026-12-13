@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Deliberately NO permissions at all: the app is fully offline. -->
+    <!-- Fully offline. The only runtime permission is the optional daily
+         Verse of the Day notification (Android 13+); it is requested only
+         when the user turns that reminder on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Package visibility (API 30+) so "Listen" can bind to the on-device
          TextToSpeech engine and open its voice-data installer. Not a permission. -->
@@ -25,7 +28,39 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.votd.VerseOfDayActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <receiver
+            android:name=".widget.VerseOfDayWidgetSmallReceiver"
+            android:exported="false"
+            android:label="@string/votd_widget_small_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/verse_of_day_widget_small_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.VerseOfDayWidgetWideReceiver"
+            android:exported="false"
+            android:label="@string/votd_widget_wide_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/verse_of_day_widget_wide_info" />
+        </receiver>
 
         <activity-alias
             android:name=".IconSunrise"

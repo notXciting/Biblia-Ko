@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debug builds install beside the real app (applicationIdSuffix ".debug"). -->
+    <string name="app_name">Biblia Ko (Debug)</string>
+    <string name="votd_widget_small_name">Verse of the Day (Debug) (2×2)</string>
+    <string name="votd_widget_wide_name">Verse of the Day (Debug) (4×2)</string>
+    <string name="votd_widget_small_description">A verse each day (Debug) (2×2)</string>
+    <string name="votd_widget_wide_description">A verse each day (Debug) (4×2)</string>
+</resources>

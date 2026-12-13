@@ -62,6 +62,7 @@ fun ReaderScreen(
     onOpenSelection: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenNotes: () -> Unit = {},
+    onOpenVerseOfDay: () -> Unit = {},
     onOpenBibles: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -96,6 +97,7 @@ fun ReaderScreen(
                 ReaderBody(
                     vm, settings, pagerState, tts, container.tts,
                     onStudy = onOpenNotes,
+                    onVerseOfDay = onOpenVerseOfDay,
                     onListen = { vm.startListening() },
                     modifier = Modifier.weight(1f),
                 )
@@ -148,6 +150,7 @@ private fun ReaderBody(
     tts: TtsState,
     listen: TtsController,
     onStudy: () -> Unit,
+    onVerseOfDay: () -> Unit,
     onListen: () -> Unit,
     modifier: Modifier,
 ) {
@@ -228,6 +231,7 @@ private fun ReaderBody(
             onPrevious = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) } },
             onNext = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } },
             onStudy = onStudy,
+            onVerseOfDay = onVerseOfDay,
             onListen = onListen,
             modifier = Modifier.align(Alignment.BottomCenter),
             barSize = settings.barSize,

@@ -106,10 +106,11 @@ object BibleVersionRegistry {
         BibleVersion(
             id = "niv",
             shortName = "NIV",
-            fullName = "New International Version",
-            assetPath = "bibles/EnglishNIVBible.xml",
+            fullName = "New International Version (2011)",
+            catalogName = "New International Version 2011",
+            assetPath = "bibles/EnglishNIV2011Bible.xml",
             language = "English",
-            copyright = "Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.®",
+            copyright = "Holy Bible, New International Version®, NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.",
         ),
         BibleVersion(
             id = "nkjv",

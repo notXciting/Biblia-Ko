@@ -43,6 +43,30 @@ class VersionLibrary(
         VersionRules.estimatedMb(bytes).also { sizes[version.id] = it }
     }
 
+    /**
+     * Deletes [versionId]'s verses, index and metadata even when it is the
+     * current version. Used by the one-time NIV 2011 replacement; highlights,
+     * notes and the reading position are version-independent and stay.
+     * Unmarks the version first so the UI leaves the old text while the new
+     * asset is imported.
+     */
+    suspend fun discard(versionId: String): Boolean = withContext(Dispatchers.IO) {
+        importer.exclusive {
+            if (!settings.isImported(versionId)) return@exclusive false
+            settings.unmarkImported(versionId)
+            searchIndex.drop(versionId)
+            val dao = database.bibleDao()
+            database.runInTransaction {
+                dao.deleteVersesForVersion(versionId)
+                dao.deleteVersionMeta(versionId)
+            }
+            importer.forget(versionId)
+            bibleRepository.invalidateCounts(versionId)
+            chapterCache.invalidate(versionId)
+            true
+        }
+    }
+
     /** @return false when [VersionRules.canUnload] forbids it (current, last loaded, importing). */
     suspend fun unload(version: BibleVersion): Boolean = withContext(Dispatchers.IO) {
         val removed = importer.exclusive {

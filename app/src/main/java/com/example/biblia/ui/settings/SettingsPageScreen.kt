@@ -65,7 +65,7 @@ fun SettingsPageScreen(
         ) {
             when (page) {
                 SettingsPage.READING -> ReadingPage(vm, settings, onLiveSize = { liveSize = it })
-                SettingsPage.APPEARANCE -> AppearancePage(vm, settings)
+                SettingsPage.APPEARANCE -> AppearancePage(vm, settings, container)
                 SettingsPage.LISTEN -> ListenSection(
                     prefs = settings.tts,
                     languages = vm.ttsLanguages,
@@ -128,7 +128,7 @@ private fun ColumnScope.ReadingPage(vm: SettingsViewModel, settings: AppSettings
 }
 
 @Composable
-private fun ColumnScope.AppearancePage(vm: SettingsViewModel, settings: AppSettings) {
+private fun ColumnScope.AppearancePage(vm: SettingsViewModel, settings: AppSettings, container: AppContainer) {
     val haptics = LocalHapticFeedback.current
     SectionTitle(stringResource(com.example.biblia.R.string.settings_theme))
     ThemeTiles(
@@ -160,6 +160,8 @@ private fun ColumnScope.AppearancePage(vm: SettingsViewModel, settings: AppSetti
             vm.setAppIcon(icon)
         },
     )
+    Spacer(Modifier.height(16.dp))
+    WidgetThemeSection(container)
 }
 
 @Composable

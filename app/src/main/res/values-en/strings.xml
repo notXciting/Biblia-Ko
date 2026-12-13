@@ -332,4 +332,40 @@
     <string name="sleep_finishing">Time\'s up. Finishing the verse.</string>
     <string name="listen_quick_title">Listening settings</string>
     <string name="listen_next_verse_hint">Changes to speed and announcements start with the next verse.</string>
+
+    <!-- ===== Verse of the Day ===== -->
+    <string name="votd_title">Verse of the Day</string>
+    <string name="votd_bar_label">Daily</string>
+    <string name="votd_open_in_bible">Open in Bible</string>
+    <string name="votd_error">Couldn\'t load today\'s verse.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_done">Done</string>
+    <string name="votd_reminder_title">Daily reminder</string>
+    <string name="votd_reminder_hint">One verse at your chosen time.</string>
+    <string name="votd_reminder_permission_hint">Notification permission is needed.</string>
+    <string name="votd_reminder_time">Time: %1$s</string>
+    <string name="votd_reminder_permission_denied">Notification permission is needed to send the reminder.</string>
+    <string name="votd_reminder_blocked">Notifications are blocked in your phone\'s Settings.</string>
+    <string name="votd_reminder_open_settings">Open settings</string>
+    <string name="votd_reminder_test">Test notification</string>
+    <string name="votd_notification_channel_desc">A verse each day</string>
+    <string name="votd_widget_small_name">Verse of the Day (2×2)</string>
+    <string name="votd_widget_wide_name">Verse of the Day (4×2)</string>
+    <string name="votd_widget_small_description">A verse each day (2×2)</string>
+    <string name="votd_widget_wide_description">A verse each day (4×2)</string>
+    <string name="votd_widget_unavailable">Open Biblia Ko to prepare the Bible.</string>
+    <string name="votd_widget_quote">“</string>
+    <string name="action_open">Open</string>
+    <string name="votd_previous_day">Previous day</string>
+    <string name="votd_next_day">Next day</string>
+    <string name="votd_saved_toast">Saved</string>
+    <string name="votd_removed_toast">Removed from saved</string>
+    <string name="votd_highlight_color_title">Choose highlight color</string>
+    <string name="cd_votd_save">Save to Highlights</string>
+    <string name="cd_votd_remove">Remove from Highlights</string>
+    <string name="widget_theme_title">Widget theme</string>
+    <string name="widget_theme_hint">How Verse of the Day looks on the home screen.</string>
+    <string name="widget_theme_follow">Follow app</string>
+    <string name="widget_theme_dark">Dark</string>
+    <string name="widget_theme_transparent">Transparent</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,10 +41,10 @@ import com.example.biblia.R
 import com.example.biblia.domain.model.BarSize
 
 /**
- * Reading toolbar at the bottom: previous chapter, "Aking Pag-aaral", Listen,
- * next chapter. It slides away while reading downward and comes back when
- * scrolling up or changing chapter ([rememberHideOnScroll]); the verse panel
- * and the Listen player take its place when they are open.
+ * Reading toolbar at the bottom: previous chapter, "Aking Pag-aaral", Verse of
+ * the Day, Listen, next chapter. It slides away while reading downward and
+ * comes back when scrolling up or changing chapter ([rememberHideOnScroll]);
+ * the verse panel and the Listen player take its place when they are open.
  */
 @Composable
 fun ReaderBottomBar(
@@ -53,6 +54,7 @@ fun ReaderBottomBar(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onStudy: () -> Unit,
+    onVerseOfDay: () -> Unit,
     onListen: () -> Unit,
     modifier: Modifier = Modifier,
     barSize: BarSize = BarSize.NORMAL,
@@ -74,6 +76,7 @@ fun ReaderBottomBar(
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.action_previous_chapter))
                     }
                     BarItem(Icons.Outlined.CollectionsBookmark, stringResource(R.string.study_title), onStudy, barSize, Modifier.weight(1f))
+                    BarItem(Icons.Outlined.WbSunny, stringResource(R.string.votd_bar_label), onVerseOfDay, barSize, Modifier.weight(1f))
                     BarItem(Icons.Outlined.Headphones, stringResource(R.string.listen_action), onListen, barSize, Modifier.weight(1f))
                     IconButton(onClick = onNext, enabled = canGoForward) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.action_next_chapter))

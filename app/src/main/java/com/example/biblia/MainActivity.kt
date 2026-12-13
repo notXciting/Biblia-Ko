@@ -1,5 +1,6 @@
 package com.example.biblia
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,11 +13,14 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.biblia.data.BibleVersionRegistry
+import com.example.biblia.data.votd.VerseOfDayIntents
 import com.example.biblia.domain.model.BookNameLanguage
 import com.example.biblia.ui.AppRoot
+import com.example.biblia.widget.VerseOfDayWidgets
 import com.example.biblia.ui.LocalizedContent
 import com.example.biblia.ui.theme.BibleTheme
 import com.example.biblia.ui.uiLocaleTag
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /** Single-activity Compose host: settings-driven theme + language + AppRoot shell. */
@@ -26,6 +30,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as BibleApplication).container
+        handleVerseOfDayIntent(intent)
         // One small DataStore read before the first frame, so the saved theme,
         // UI language and book-name language apply immediately (no flash of
         // the defaults on launch).
@@ -60,7 +65,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        (application as BibleApplication).container.autoBackup.onAppOpened()
+        val container = (application as BibleApplication).container
+        container.autoBackup.onAppOpened()
+        // A date may have changed while the app was in the background.
+        container.applicationScope.launch { VerseOfDayWidgets.updateAll(this@MainActivity) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleVerseOfDayIntent(intent)
+    }
+
+    private fun handleVerseOfDayIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(VerseOfDayIntents.EXTRA_OPEN, false) == true) {
+            (application as BibleApplication).container.navigationBus.openVerseOfDay()
+            // Do not replay this on rotation.
+            intent.removeExtra(VerseOfDayIntents.EXTRA_OPEN)
+        }
     }
 
     override fun onStop() {

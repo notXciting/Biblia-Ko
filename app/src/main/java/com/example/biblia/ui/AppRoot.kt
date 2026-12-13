@@ -16,6 +16,8 @@ import com.example.biblia.di.AppContainer
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.ui.components.ImportLoadingScreen
 import com.example.biblia.ui.listen.VoiceHelpDialog
+import com.example.biblia.widget.VerseOfDayWidgets
+import kotlinx.coroutines.launch
 
 /**
  * App shell: first-launch import gate ("Inihahanda ang Biblia... 42%") and then
@@ -36,6 +38,10 @@ fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
 
     LaunchedEffect(version.id) {
         if (!ready) container.importer.ensureImportedAsync(version)
+    }
+    // The widget may have been added before the first import finished.
+    LaunchedEffect(ready) {
+        if (ready) container.applicationScope.launch { VerseOfDayWidgets.updateAll(container.appContext) }
     }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
