@@ -355,7 +355,6 @@
     <string name="votd_widget_small_description">Isang talata bawat araw (2×2)</string>
     <string name="votd_widget_wide_description">Isang talata bawat araw (4×2)</string>
     <string name="votd_widget_unavailable">Buksan ang Biblia Ko para ihanda ang Biblia.</string>
-    <string name="votd_widget_quote">“</string>
     <string name="action_open">Buksan</string>
     <string name="votd_previous_day">Nakaraang araw</string>
     <string name="votd_next_day">Susunod na araw</string>

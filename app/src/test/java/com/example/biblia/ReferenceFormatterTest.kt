@@ -21,4 +21,12 @@ class ReferenceFormatterTest {
         assertEquals("1-2", ReferenceFormatter.ranges(sortedSetOf(1, 2)))
         assertEquals("Juan 3", ReferenceFormatter.format("Juan", 3, emptyList()))
     }
+
+    @Test
+    fun referenceAndVersionShareOneSeparator() {
+        assertEquals(
+            "1 Corinto 16:14 · MBB12",
+            ReferenceFormatter.withVersion("1 Corinto 16:14", "MBB12"),
+        )
+    }
 }

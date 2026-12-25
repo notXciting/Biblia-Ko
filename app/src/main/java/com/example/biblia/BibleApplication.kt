@@ -35,6 +35,8 @@ class BibleApplication : Application() {
         c.applicationScope.launch {
             // One-time: replace the old 1984 NIV rows with the 2011 text.
             runCatching { migrateNiv2011IfNeeded(c) }
+            // One-time: replace the old MBB12 rows with the updated TAGMB'12 text.
+            runCatching { migrateMbb12IfNeeded(c) }
             runCatching {
                 val s = c.settingsRepository.initial()
                 // Keep the launcher alias in sync with the saved icon choice.
@@ -73,5 +75,14 @@ class BibleApplication : Application() {
         c.settingsRepository.markNiv2011Migrated()
         // Keep NIV in the loaded set; the new asset is imported on first use.
         if (hadNiv) c.importer.ensureImportedAsync(BibleVersionRegistry.byId("niv"))
+    }
+
+    private suspend fun migrateMbb12IfNeeded(c: AppContainer) {
+        if (c.settingsRepository.isMbb12Updated()) return
+        val hadMbb = c.settingsRepository.isImported("mbb12")
+        if (hadMbb) c.versionLibrary.discard("mbb12")
+        c.settingsRepository.markMbb12Updated()
+        // Keep MBB12 in the loaded set; the new asset is imported on first use.
+        if (hadMbb) c.importer.ensureImportedAsync(BibleVersionRegistry.byId("mbb12"))
     }
 }

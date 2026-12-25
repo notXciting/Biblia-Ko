@@ -354,7 +354,6 @@
     <string name="votd_widget_small_description">A verse each day (2×2)</string>
     <string name="votd_widget_wide_description">A verse each day (4×2)</string>
     <string name="votd_widget_unavailable">Open Biblia Ko to prepare the Bible.</string>
-    <string name="votd_widget_quote">“</string>
     <string name="action_open">Open</string>
     <string name="votd_previous_day">Previous day</string>
     <string name="votd_next_day">Next day</string>

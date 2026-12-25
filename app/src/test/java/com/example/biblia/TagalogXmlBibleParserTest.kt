@@ -12,8 +12,10 @@ import org.kxml2.io.KXmlParser
 import java.io.File
 
 /**
- * Parses the REAL MBB12 text (assets/bibles/tagalog2012.xml) and asserts the exact
- * expected structure: 66 books, 1189 chapters, 30692 verses, 179 empty verses.
+ * Parses the REAL MBB12 text (assets/bibles/tagalog2012.xml, converted from the
+ * TAGMB'12 source to the 66-book schema) and asserts the exact expected
+ * structure: 66 books, 1189 chapters, 31104 verses, 537 empty verses (the
+ * empty tails of combined verses such as "6-7").
  */
 class TagalogXmlBibleParserTest {
 
@@ -68,12 +70,12 @@ class TagalogXmlBibleParserTest {
     }
 
     @Test
-    fun `real file parses with exactly 66 books 1189 chapters 30692 verses 179 empty`() {
+    fun `real file parses with exactly 66 books 1189 chapters 31104 verses 537 empty`() {
         val collector = parseRealFile()
         assertEquals(66, collector.books)
         assertEquals(1189, collector.chapters)
-        assertEquals(30692, collector.verses)
-        assertEquals(179, collector.emptyVerses)
+        assertEquals(31104, collector.verses)
+        assertEquals(537, collector.emptyVerses)
     }
 
     @Test
@@ -89,7 +91,7 @@ class TagalogXmlBibleParserTest {
     @Test
     fun `metadata contains translation and copyright`() {
         val collector = parseRealFile()
-        assertEquals("Tagalog 2012 (Magandang Balita Biblia)", collector.metadata?.translation)
+        assertEquals("Magandang Balita Biblia", collector.metadata?.translation)
         assertTrue(
             "copyright should mention Philippine Bible Society",
             collector.metadata?.copyright?.contains("Philippine Bible Society") == true,

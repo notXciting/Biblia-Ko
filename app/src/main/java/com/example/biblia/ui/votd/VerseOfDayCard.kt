@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.example.biblia.R
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.domain.model.HighlightColor
+import com.example.biblia.domain.reference.ReferenceFormatter
 import com.example.biblia.domain.votd.VerseOfDay
 import com.example.biblia.ui.theme.LocalReadingType
 import kotlinx.coroutines.launch
@@ -83,7 +84,7 @@ internal fun VerseOfDayCard(
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${verse.reference} · ${verse.versionShortName}",
+                    text = ReferenceFormatter.withVersion(verse.reference, verse.versionShortName),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),

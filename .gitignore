@@ -23,3 +23,6 @@ keystore.properties
 # Local notes for Claude Code (kept on this PC, not on GitHub)
 CLAUDE.md
 PROGRESS.md
+
+# Raw 78-book MBB source; only the converted 66-book asset is committed
+/TAGMB'12.xml

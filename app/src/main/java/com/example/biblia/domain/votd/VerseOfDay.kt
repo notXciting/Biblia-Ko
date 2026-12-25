@@ -1,5 +1,7 @@
 package com.example.biblia.domain.votd
 
+import com.example.biblia.domain.reference.ReferenceFormatter
+
 /** Today's verse, resolved against the currently open Bible. */
 data class VerseOfDay(
     val book: Int,
@@ -15,5 +17,6 @@ data class VerseOfDay(
     val uiLocaleTag: String,
 ) {
     /** The verse in quotes, then the reference and version on their own line. */
-    fun shareText(): String = "“$text”\n$reference · $versionShortName"
+    fun shareText(): String =
+        "“$text”\n${ReferenceFormatter.withVersion(reference, versionShortName)}"
 }

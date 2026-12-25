@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Static palette for the widget picker previews and loading layout. -->
+    <!-- Static color for the widget loading layout; picker previews are PNGs. -->
     <color name="votd_widget_surface">#F3F1ED</color>
-    <color name="votd_widget_text">#1D1B19</color>
-    <color name="votd_widget_accent">#1A5FB4</color>
-    <color name="votd_widget_accent_container">#DCE7F8</color>
-    <color name="votd_widget_on_accent_container">#10335F</color>
 </resources>

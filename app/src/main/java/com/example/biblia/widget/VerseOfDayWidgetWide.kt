@@ -9,7 +9,7 @@ import androidx.glance.appwidget.provideContent
 
 class VerseOfDayWidgetWide : GlanceAppWidget() {
 
-    override val sizeMode: SizeMode = SizeMode.Single
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = loadWidgetData(context)
@@ -20,7 +20,7 @@ class VerseOfDayWidgetWide : GlanceAppWidget() {
                 isSystemDark(context),
                 data.widgetTheme,
             ) {
-                VerseOfDayWidgetContent(data, wide = true)
+                VerseOfDayWidgetContent(data)
             }
         }
     }

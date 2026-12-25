@@ -62,6 +62,8 @@ class SettingsRepository(private val context: Context) {
         val READING_FONT = stringPreferencesKey("reading_font")
         /** One-time replacement of the old 1984 NIV data with the 2011 text. */
         val NIV_2011_MIGRATED = booleanPreferencesKey("niv_2011_migrated")
+        /** One-time replacement of the old MBB12 data with the TAGMB'12 text. */
+        val MBB12_UPDATED = booleanPreferencesKey("mbb12_updated")
         fun imported(versionId: String) = booleanPreferencesKey("imported_" + versionId)
     }
 
@@ -168,6 +170,11 @@ class SettingsRepository(private val context: Context) {
     suspend fun isNiv2011Migrated(): Boolean =
         context.settingsStore.data.first()[Keys.NIV_2011_MIGRATED] ?: false
     suspend fun markNiv2011Migrated() = edit { it[Keys.NIV_2011_MIGRATED] = true }
+
+    /** Device-state flag: the old MBB12 data was discarded for the updated text. */
+    suspend fun isMbb12Updated(): Boolean =
+        context.settingsStore.data.first()[Keys.MBB12_UPDATED] ?: false
+    suspend fun markMbb12Updated() = edit { it[Keys.MBB12_UPDATED] = true }
 
     suspend fun markImported(versionId: String) = edit { it[Keys.imported(versionId)] = true }
 

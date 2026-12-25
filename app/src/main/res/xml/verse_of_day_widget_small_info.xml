@@ -6,8 +6,9 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="86400000"
     android:initialLayout="@layout/verse_of_day_widget_loading"
-    android:previewLayout="@layout/verse_of_day_widget_small_preview"
-    android:previewImage="@drawable/votd_widget_preview"
-    android:resizeMode="none"
+    android:previewImage="@drawable/votd_widget_preview_small"
+    android:resizeMode="horizontal|vertical"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
     android:widgetCategory="home_screen"
     android:description="@string/votd_widget_small_description" />

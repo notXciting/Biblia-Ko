@@ -3,6 +3,9 @@ package com.example.biblia.domain.reference
 /** Formats a verse selection as a compact reference: "Juan 3:16-18, 20". */
 object ReferenceFormatter {
 
+    /** "Juan 3:16 · MBB12" — the single reference/version separator for app, notification and widgets. */
+    fun withVersion(reference: String, version: String): String = "$reference · $version"
+
     fun format(bookName: String, chapter: Int, verses: Collection<Int>): String {
         val sorted = verses.toSortedSet()
         if (sorted.isEmpty()) return "$bookName $chapter"
