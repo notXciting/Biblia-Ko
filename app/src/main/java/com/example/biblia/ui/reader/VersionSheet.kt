@@ -5,7 +5,6 @@ package com.example.biblia.ui.reader
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +41,7 @@ import com.example.biblia.R
 import com.example.biblia.data.BibleVersion
 import com.example.biblia.data.importer.ImportState
 import com.example.biblia.ui.KeepAppLocale
+import com.example.biblia.ui.components.VersionBadge
 
 /**
  * Version switcher (quick picker) for the LOADED Bibles. Each row:
@@ -137,20 +137,12 @@ private fun VersionRow(
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(width = 56.dp, height = 40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (selected) colors.primary else colors.surfaceContainerHighest),
-            ) {
-                Text(
-                    text = version.shortName,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                )
-            }
+            VersionBadge(
+                shortName = version.shortName,
+                textStyle = MaterialTheme.typography.labelLarge,
+                containerColor = if (selected) colors.primary else colors.surfaceContainerHighest,
+                contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+            )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(

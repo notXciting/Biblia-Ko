@@ -69,4 +69,20 @@ class CrossRefParserTest {
         assertEquals(listOf(5), groups[1].map { it.votes })
         assertEquals(1_001_002, CrossRefParser.key(1, 1, 2))
     }
+
+    @Test
+    fun sourceKeysDecodeBackToBookChapterVerse() {
+        assertEquals(Triple(1, 1, 2), CrossRefParser.decode(1_001_002))
+        assertEquals(Triple(43, 3, 16), CrossRefParser.decode(CrossRefParser.key(43, 3, 16)))
+        assertEquals(Triple(66, 22, 21), CrossRefParser.decode(CrossRefParser.key(66, 22, 21)))
+    }
+
+    @Test
+    fun unlimitedImportKeepsEveryRowOfAVerse() {
+        val rows = (1..12).map { "Gen.1.1\tPs.$it.1\t$it" }
+        val lines = sequenceOf("From Verse\tTo Verse\tVotes") + rows
+        val groups = CrossRefParser.topPerSource(lines, limit = Int.MAX_VALUE).toList()
+        assertEquals(1, groups.size)
+        assertEquals((12 downTo 1).toList(), groups[0].map { it.votes })
+    }
 }

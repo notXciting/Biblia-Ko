@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatColorReset
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -28,9 +27,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.biblia.R
 import com.example.biblia.domain.model.HighlightColor
+import com.example.biblia.ui.theme.icon
+import com.example.biblia.ui.theme.nameRes
 
 /**
  * The five highlighter colors plus the "remove highlight" button, shared by
@@ -75,6 +79,8 @@ internal fun HighlightPickerRow(
 @Composable
 private fun Swatch(color: HighlightColor, selected: Boolean, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (selected) 1.12f else 1f, label = "swatch")
+    // The colour's own symbol stays visible; selection adds the ring and size.
+    val description = stringResource(color.nameRes)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -82,15 +88,18 @@ private fun Swatch(color: HighlightColor, selected: Boolean, onClick: () -> Unit
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(CircleShape)
             .background(Color(color.argb))
-            .clickable(onClick = onClick),
+            .then(if (selected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = description
+                this.selected = selected
+            },
     ) {
-        if (selected) {
-            Icon(
-                Icons.Rounded.Check,
-                contentDescription = null,
-                tint = Color(0xFF3A3328),
-                modifier = Modifier.size(20.dp),
-            )
-        }
+        Icon(
+            imageVector = color.icon,
+            contentDescription = null,
+            tint = Color(0xFF3A3328),
+            modifier = Modifier.size(18.dp),
+        )
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,10 +40,16 @@ import com.example.biblia.domain.model.CrossRefFont
 /**
  * "Mga kaugnay na talata" in the verse panel: collapsed to one line with the
  * count; expanded, each related passage as a label plus its text in a
- * distinct, slightly smaller style. Tapping one opens it in the reader.
+ * distinct, slightly smaller style. Tapping one opens it in the reader;
+ * [onOpenAll] adds a "Lahat" link to the full references browser.
  */
 @Composable
-internal fun CrossRefSection(items: List<CrossRefItem>, font: CrossRefFont, onOpen: (CrossRefItem) -> Unit) {
+internal fun CrossRefSection(
+    items: List<CrossRefItem>,
+    font: CrossRefFont,
+    onOpen: (CrossRefItem) -> Unit,
+    onOpenAll: (() -> Unit)? = null,
+) {
     if (items.isEmpty()) return
     var expanded by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "crossRefChevron")
@@ -63,6 +70,11 @@ internal fun CrossRefSection(items: List<CrossRefItem>, font: CrossRefFont, onOp
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
+            if (onOpenAll != null) {
+                TextButton(onClick = onOpenAll) {
+                    Text(stringResource(R.string.references_open_all), style = MaterialTheme.typography.labelLarge)
+                }
+            }
             Icon(
                 imageVector = Icons.Rounded.ExpandMore,
                 contentDescription = stringResource(R.string.crossrefs_toggle),

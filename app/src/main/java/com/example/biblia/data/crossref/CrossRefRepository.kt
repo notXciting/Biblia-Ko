@@ -15,6 +15,7 @@ data class CrossRefItem(
     val book: Int,
     val chapter: Int,
     val verse: Int,
+    val votes: Int = 0,
 )
 
 /**
@@ -57,6 +58,31 @@ class CrossRefRepository(
             if (items.none { it.label == label }) items += CrossRefItem(label, text, t.book, resolved.chapter, resolved.verse)
         }
         return items
+    }
+
+    /**
+     * Resolves one stored row's target to its display label and text in [versionId],
+     * using [chapters] as a per-page chapter cache. Null when the text is blank
+     * (e.g. a verse this version omits).
+     */
+    suspend fun resolve(versionId: String, entity: CrossRefEntity, chapters: MutableMap<Pair<Int, Int>, List<Verse>>): CrossRefItem? {
+        val t = CrossRefTarget(entity.toBook, entity.toChapter, entity.toVerse, entity.toEndChapter, entity.toEndVerse)
+        suspend fun load(b: Int, c: Int) = chapters.getOrPut(b to c) {
+            runCatching { bible.getChapter(versionId, b, c).verses }.getOrDefault(emptyList())
+        }
+        val lastChapter = minOf(t.endChapter, t.chapter + MAX_CHAPTERS - 1)
+        val loaded = (t.chapter..lastChapter).associateWith { load(t.book, it) }
+        val endVerse = if (lastChapter == t.endChapter) t.endVerse
+        else loaded[lastChapter].orEmpty().maxOfOrNull { it.verse } ?: 1
+        val resolved = CrossRefResolver.resolve(
+            t.copy(endChapter = lastChapter, endVerse = endVerse),
+            VerseSpans.ends(loaded[t.chapter].orEmpty()),
+            VerseSpans.ends(loaded[lastChapter].orEmpty()),
+        )
+        val text = CrossRefResolver.text(loaded, resolved)
+        if (text.isBlank()) return null
+        val label = CrossRefResolver.label(BookCatalog.book(t.book).displayName, resolved)
+        return CrossRefItem(label, text, t.book, resolved.chapter, resolved.verse, entity.votes)
     }
 
     private companion object {

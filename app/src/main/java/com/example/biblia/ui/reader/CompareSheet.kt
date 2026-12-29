@@ -2,8 +2,6 @@
 
 package com.example.biblia.ui.reader
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -37,6 +32,7 @@ import com.example.biblia.R
 import com.example.biblia.domain.model.Verse
 import com.example.biblia.domain.model.VerseSpans
 import com.example.biblia.ui.KeepAppLocale
+import com.example.biblia.ui.components.VersionBadge
 import com.example.biblia.ui.theme.LocalReadingType
 
 /** The selected verses in every version, one block per version. */
@@ -86,20 +82,15 @@ private fun CompareBlock(row: CompareRow, isCurrent: Boolean) {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.padding(vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(width = 52.dp, height = 26.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (isCurrent) colors.primary else colors.surfaceContainerHighest),
-            ) {
-                Text(
-                    text = row.version.shortName,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isCurrent) colors.onPrimary else colors.onSurfaceVariant,
-                )
-            }
+            VersionBadge(
+                shortName = row.version.shortName,
+                textStyle = MaterialTheme.typography.labelMedium,
+                containerColor = if (isCurrent) colors.primary else colors.surfaceContainerHighest,
+                contentColor = if (isCurrent) colors.onPrimary else colors.onSurfaceVariant,
+                minWidthSp = 52f,
+                minHeightSp = 26f,
+                cornerRadius = 8.dp,
+            )
             Spacer(Modifier.width(10.dp))
             Text(
                 text = row.version.fullName,

@@ -22,8 +22,12 @@ import androidx.navigation.compose.rememberNavController
 import com.example.biblia.BuildConfig
 import com.example.biblia.di.AppContainer
 import com.example.biblia.domain.backup.AutoBackupConfig
+import com.example.biblia.domain.card.parseVerseCardArgs
+import com.example.biblia.domain.card.verseCardVersesArg
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.ui.bibles.ManageBiblesScreen
+import com.example.biblia.ui.card.VerseCardScreen
+import com.example.biblia.ui.crossref.ReferencesScreen
 import com.example.biblia.ui.notes.StudyScreen
 import com.example.biblia.ui.reader.ReaderScreen
 import com.example.biblia.ui.selection.SelectionScreen
@@ -44,6 +48,12 @@ object Routes {
     const val BIBLES = "bibles"
     const val LICENSES = "licenses"
     const val VERSE_OF_DAY = "verse-of-day"
+    const val REFERENCES = "cross-refs"
+    const val VERSE_CARD = "verse-card/{book}/{chapter}/{verses}"
+
+    /** Route to the verse card for [verses] of one chapter; "16,17". */
+    fun verseCard(book: Int, chapter: Int, verses: Collection<Int>): String =
+        "verse-card/$book/$chapter/" + verseCardVersesArg(verses)
 }
 
 /** Material "emphasized decelerate" / "accelerate" curves. */
@@ -87,6 +97,8 @@ fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modif
                 onOpenNotes = { navController.navigate(Routes.NOTES) },
                 onOpenVerseOfDay = { navController.navigate(Routes.VERSE_OF_DAY) },
                 onOpenBibles = { navController.navigate(Routes.BIBLES) },
+                onOpenReferences = { sourceKey -> navController.navigate(Routes.REFERENCES + "?sourceKey=" + sourceKey) },
+                onOpenCard = { book, chapter, verses -> navController.navigate(Routes.verseCard(book, chapter, verses)) },
             )
         }
         composable(
@@ -214,6 +226,47 @@ fun BibleNavHost(container: AppContainer, settings: AppSettings, modifier: Modif
                 settings = settings,
                 onBack = { navController.popBackStack() },
                 onOpenBible = { navController.popBackStack(Routes.READER, inclusive = false) },
+            )
+        }
+        composable(
+            Routes.REFERENCES + "?sourceKey={sourceKey}",
+            enterTransition = {
+                slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it / 8 } +
+                    fadeIn(tween(ENTER_MS / 2))
+            },
+            popExitTransition = {
+                slideOutHorizontally(tween(EXIT_MS, easing = Accelerate)) { it / 8 } +
+                    fadeOut(tween(EXIT_MS))
+            },
+        ) { entry ->
+            ReferencesScreen(
+                container = container,
+                settings = settings,
+                sourceKey = entry.arguments?.getString("sourceKey")?.toIntOrNull(),
+                onBack = { navController.popBackStack() },
+                onOpenReader = { navController.popBackStack(Routes.READER, inclusive = false) },
+            )
+        }
+        composable(
+            Routes.VERSE_CARD,
+            enterTransition = {
+                slideInHorizontally(tween(ENTER_MS, easing = Decelerate)) { it / 8 } +
+                    fadeIn(tween(ENTER_MS / 2))
+            },
+            popExitTransition = {
+                slideOutHorizontally(tween(EXIT_MS, easing = Accelerate)) { it / 8 } +
+                    fadeOut(tween(EXIT_MS))
+            },
+        ) { entry ->
+            VerseCardScreen(
+                container = container,
+                settings = settings,
+                args = parseVerseCardArgs(
+                    entry.arguments?.getString("book"),
+                    entry.arguments?.getString("chapter"),
+                    entry.arguments?.getString("verses"),
+                ),
+                onBack = { navController.popBackStack() },
             )
         }
     }

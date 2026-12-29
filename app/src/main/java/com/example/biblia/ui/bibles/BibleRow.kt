@@ -2,13 +2,11 @@ package com.example.biblia.ui.bibles
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.example.biblia.R
 import com.example.biblia.data.BibleVersion
 import com.example.biblia.data.importer.ImportState
+import com.example.biblia.ui.components.VersionBadge
 
 /** What a row offers, decided by the screen. */
 internal enum class BibleRowAction { LOAD, PROGRESS, IN_USE, UNLOAD, UNLOADING }
@@ -69,20 +68,12 @@ internal fun BibleRow(
             }
             .padding(horizontal = 12.dp, vertical = 12.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(width = 56.dp, height = 40.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(if (action == BibleRowAction.IN_USE) colors.primary else colors.surfaceContainerHighest),
-        ) {
-            Text(
-                text = version.shortName,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = if (action == BibleRowAction.IN_USE) colors.onPrimary else colors.onSurfaceVariant,
-            )
-        }
+        VersionBadge(
+            shortName = version.shortName,
+            textStyle = MaterialTheme.typography.labelLarge,
+            containerColor = if (action == BibleRowAction.IN_USE) colors.primary else colors.surfaceContainerHighest,
+            contentColor = if (action == BibleRowAction.IN_USE) colors.onPrimary else colors.onSurfaceVariant,
+        )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(

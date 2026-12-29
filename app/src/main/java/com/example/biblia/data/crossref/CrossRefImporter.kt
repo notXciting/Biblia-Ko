@@ -15,8 +15,10 @@ import kotlinx.coroutines.withContext
 /**
  * Imports assets/crossrefs/cross_references.txt into [CrossRefDatabase] once,
  * in the background (the UI just shows no cross-references until [ready]).
- * Streams the file line by line, keeps the top [PER_VERSE] refs per verse by
- * votes (negative votes skipped) and inserts in batched transactions.
+ * Streams the file line by line, keeps every row (negative votes skipped) and
+ * inserts in batched transactions; the verse panel still shows only the top
+ * 10 per verse (CrossRefDao.forSources), while the references browser reads
+ * the whole table.
  */
 class CrossRefImporter(private val context: Context, private val database: CrossRefDatabase) {
 
@@ -62,9 +64,9 @@ class CrossRefImporter(private val context: Context, private val database: Cross
     private companion object {
         const val TAG = "CrossRefImporter"
         const val ASSET = "crossrefs/cross_references.txt"
-        const val PER_VERSE = 10
+        const val PER_VERSE = Int.MAX_VALUE
         const val BATCH = 2_000
         /** Bump to re-import after changing what is stored. */
-        const val FORMAT = 1
+        const val FORMAT = 2
     }
 }

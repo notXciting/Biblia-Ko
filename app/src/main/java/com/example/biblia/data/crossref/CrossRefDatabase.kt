@@ -9,14 +9,16 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
 
 /**
  * One cross-reference: source verse key (CrossRefParser.key) -> target range,
  * book/chapter/verse only so it works in every Bible version.
  */
-@Entity(tableName = "cross_refs", indices = [Index(value = ["sourceKey"])])
+@Entity(tableName = "cross_refs", indices = [Index(value = ["sourceKey"]), Index(value = ["votes"])])
 data class CrossRefEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sourceKey: Int,
@@ -41,6 +43,13 @@ interface CrossRefDao {
     @Insert
     fun insertAll(rows: List<CrossRefEntity>)
 
+    /** One page of the references browser; SQL and args come from CrossRefQuery.pageSql. */
+    @RawQuery
+    suspend fun page(query: SupportSQLiteQuery): List<CrossRefEntity>
+
+    @Query("SELECT COUNT(*) FROM cross_refs")
+    suspend fun count(): Int
+
     @Query("DELETE FROM cross_refs")
     fun clear()
 
@@ -56,7 +65,7 @@ interface CrossRefDao {
  * it lives in its own file: never in user.db, and separate from the Bible
  * texts. A schema change may wipe it (the meta row goes too, so it re-imports).
  */
-@Database(entities = [CrossRefEntity::class, CrossRefMetaEntity::class], version = 1, exportSchema = false)
+@Database(entities = [CrossRefEntity::class, CrossRefMetaEntity::class], version = 2, exportSchema = false)
 abstract class CrossRefDatabase : RoomDatabase() {
 
     abstract fun crossRefDao(): CrossRefDao

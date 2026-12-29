@@ -64,6 +64,8 @@ fun ReaderScreen(
     onOpenNotes: () -> Unit = {},
     onOpenVerseOfDay: () -> Unit = {},
     onOpenBibles: () -> Unit = {},
+    onOpenReferences: (Int) -> Unit = {},
+    onOpenCard: (book: Int, chapter: Int, verses: List<Int>) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val vm: ReaderViewModel = viewModel(
@@ -99,6 +101,8 @@ fun ReaderScreen(
                     onStudy = onOpenNotes,
                     onVerseOfDay = onOpenVerseOfDay,
                     onListen = { vm.startListening() },
+                    onOpenReferences = onOpenReferences,
+                    onOpenCard = onOpenCard,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -152,6 +156,8 @@ private fun ReaderBody(
     onStudy: () -> Unit,
     onVerseOfDay: () -> Unit,
     onListen: () -> Unit,
+    onOpenReferences: (Int) -> Unit,
+    onOpenCard: (book: Int, chapter: Int, verses: List<Int>) -> Unit,
     modifier: Modifier,
 ) {
     val context = LocalContext.current
@@ -262,9 +268,15 @@ private fun ReaderBody(
             onRemoveHighlight = { vm.clearSelectionHighlight() },
             onCompare = { vm.compareSelection() },
             onNote = { vm.noteSelection() },
+            onCard = { onOpenCard(vm.book, vm.chapter, vm.selectedVerses.toList()) },
             footer = {
                 if (settings.showCrossRefs) {
-                    CrossRefSection(vm.crossRefs, settings.crossRefFont, onOpen = { vm.openCrossRef(it) })
+                    CrossRefSection(
+                        vm.crossRefs,
+                        settings.crossRefFont,
+                        onOpen = { vm.openCrossRef(it) },
+                        onOpenAll = vm.referenceSourceKey()?.let { key -> { onOpenReferences(key) } },
+                    )
                 }
             },
             onCopy = {

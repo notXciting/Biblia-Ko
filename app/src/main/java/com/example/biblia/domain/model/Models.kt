@@ -4,6 +4,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.example.biblia.domain.card.CardAspect
+import com.example.biblia.domain.card.CardLayout
+import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTheme
+import com.example.biblia.domain.card.VerseCardStyle
 
 /**
  * Which language book names are shown in. Follows the selected Bible version
@@ -255,7 +260,25 @@ data class AppSettings(
     val barSize: BarSize = BarSize.NORMAL,
     /** Typeface of Bible text, headings, notes and search results (Settings > "Font ng pagbasa"). */
     val readingFont: ReadingFont = ReadingFont.DEFAULT,
-)
+    /** Last-used verse-card look (card maker); included in backups. */
+    val cardTheme: CardTheme = CardTheme.PAPER,
+    val cardLayout: CardLayout = CardLayout.CENTERED,
+    val cardAspect: CardAspect = CardAspect.SQUARE,
+    val cardFont: ReadingFont = ReadingFont.DEFAULT,
+    val cardTexture: CardTexture = CardTexture.PAPER_GRAIN,
+    val cardShowVersion: Boolean = true,
+) {
+    /** The card style these six preferences describe. */
+    val cardStyle: VerseCardStyle
+        get() = VerseCardStyle(
+            theme = cardTheme,
+            layout = cardLayout,
+            aspect = cardAspect,
+            font = cardFont,
+            texture = cardTexture,
+            showVersion = cardShowVersion,
+        )
+}
 
 /**
  * Bundled reading typefaces (SIL OFL, res/font). [lineHeight] fine-tunes the

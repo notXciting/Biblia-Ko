@@ -44,6 +44,8 @@ import com.example.biblia.domain.model.HighlightColor
 import com.example.biblia.domain.reference.ReferenceFormatter
 import com.example.biblia.domain.votd.VerseOfDay
 import com.example.biblia.ui.theme.LocalReadingType
+import com.example.biblia.ui.theme.icon
+import com.example.biblia.ui.theme.nameRes
 import kotlinx.coroutines.launch
 
 /**
@@ -99,7 +101,8 @@ internal fun VerseOfDayCard(
 /** 24dp visible color dot in a 48dp touch target. */
 @Composable
 private fun HighlightDot(color: HighlightColor?, onClick: () -> Unit) {
-    val description = stringResource(R.string.votd_highlight_color_title)
+    val title = stringResource(R.string.votd_highlight_color_title)
+    val description = if (color != null) title + ", " + stringResource(color.nameRes) else title
     val fill = color?.let { Color(it.argb) }
         ?: Color(HighlightColor.YELLOW.argb).copy(alpha = 0.25f)
     val ring = if (color != null) {
@@ -112,12 +115,22 @@ private fun HighlightDot(color: HighlightColor?, onClick: () -> Unit) {
         modifier = Modifier.semantics { contentDescription = description },
     ) {
         Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
                 .background(fill)
                 .border(1.5.dp, ring, CircleShape),
-        )
+        ) {
+            if (color != null) {
+                Icon(
+                    imageVector = color.icon,
+                    contentDescription = null,
+                    tint = Color(0xFF3A3328),
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
     }
 }
 

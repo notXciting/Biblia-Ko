@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Icon
@@ -33,11 +32,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.biblia.R
 import com.example.biblia.data.BibleVersionRegistry
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.domain.model.HighlightColor
+import com.example.biblia.ui.theme.icon
+import com.example.biblia.ui.theme.nameRes
 
 /** "Mga Marka": colour filter, then every highlighted passage (tap = go to it). */
 @Composable
@@ -100,6 +104,7 @@ private fun ColorFilterRow(selected: Set<HighlightColor>, onToggle: (HighlightCo
     ) {
         HighlightColor.entries.forEach { color ->
             val on = color in selected
+            val description = stringResource(color.nameRes)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -107,9 +112,18 @@ private fun ColorFilterRow(selected: Set<HighlightColor>, onToggle: (HighlightCo
                     .clip(CircleShape)
                     .background(Color(color.argb))
                     .then(if (on) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
-                    .clickable { onToggle(color) },
+                    .clickable { onToggle(color) }
+                    .semantics {
+                        contentDescription = description
+                        this.selected = on
+                    },
             ) {
-                if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = Color(0xFF3A3328), modifier = Modifier.size(18.dp))
+                Icon(
+                    imageVector = color.icon,
+                    contentDescription = null,
+                    tint = Color(0xFF3A3328),
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
         Spacer(Modifier.width(4.dp))

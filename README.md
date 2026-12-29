@@ -31,6 +31,7 @@ Biblia Ko works **completely offline**. It needs no account and no internet, and
 - **Load only the Bibles you use.** The version picker lists your loaded Bibles for one-tap switching; **Manage Bibles** shows all eleven with their size, so you can load or remove any of them (about 8 MB each). Highlights and notes are never affected.
 - **Swipe between chapters**, or use the reading bar at the bottom (previous/next chapter, My Study, Verse of the Day, Listen), which slides away while you read. Choose compact, normal or large bars in Settings. Your place is remembered between sessions.
 - **The book and verse always fit** in the top bar: on small screens or large text sizes it switches to the short book name (e.g. *1 Tes 4:16*).
+- **Everything fits at large text sizes:** version badges, the reader bars, selection rows and the verse-panel actions grow with your phone's display size and the app-size setting instead of clipping.
 - **Combined verses are labelled as ranges.** Where a translation merges verses (common in the Tagalog versions), the reader shows e.g. Ruth 1:**1-2**. References, highlights, Compare and Listen all use the full range.
 - **Two verse layouts:** a flowing *Paragraph* or *Verse by verse*, each verse on its own line.
 - **Seven reading fonts:** Merriweather (default), Lora, EB Garamond, Noto Sans, Atkinson Hyperlegible, OpenDyslexic, or your phone's serif font. Your choice is used for Bible text, headings, notes, highlights and search results. All of them work offline.
@@ -64,10 +65,12 @@ Biblia Ko works **completely offline**. It needs no account and no internet, and
 
 ### Verse tools
 Tap any verse to open the verse panel:
-- **Highlight** in five colours. Highlights are saved per verse and show in every translation.
+- **Highlight** in five colours — each colour has its own symbol (sun, leaf, drop, heart, sparkle) and spoken colour name. Highlights are saved per verse and show in every translation.
 - **Copy** or **Share** with a formatted reference, e.g. *"…" – Juan 3:16-17 (MBB12)*.
 - **Compare** the selected verses side by side in every Bible you have loaded.
 - **Cross-references:** the verse panel lists up to 10 related passages for the selected verse, with their text in the Bible you are reading. Tap one to jump to it. Works offline in every version, including verses that a translation combines (e.g. Ruth 1:1-2).
+- **All references (Lahat):** a link in the panel's cross-references header opens the full references browser: every cross-reference in the OpenBible.info set, sorted by top votes or canon order, filtered by testament, source book and minimum votes. Opened from a verse, it starts filtered to that verse and loads 100 more rows as you scroll.
+- **Verse card (Larawan):** turn the selected verses into a picture to share or save. Eight themes, four layouts (centred, top left, framed, quote marks), 1:1, 4:5, 9:16 and 16:9 sizes, all seven reading fonts and five textures; the reference and Bible version are drawn on the card and the version can be hidden. **Share** opens the share sheet, **Save image** writes a PNG to *Pictures/BibliaKo* on Android 10+ (below 10 it opens the folder picker) with no storage permission. Your last-used card style is remembered and included in backups.
 - **Notes:** write a personal note, prayer or reflection on one or more verses. A small note icon marks noted verses in the reader; tap it to read or edit the note. Notes **save automatically as you type**, so pressing Back doesn't lose your text; **Cancel** undoes your changes. Like highlights, notes show in every translation.
 - **My Study (Aking Pag-aaral):** one place for everything you've marked. The **Notes** tab lists your notes (edit, share, jump to the verse). The **Highlights** tab lists your highlighted passages, with consecutive verses grouped and shown in the Bible you're reading. You can filter them by colour, change their colour, add a note, share them or remove them. Search and sort (newest or Bible order) work in both tabs.
 
@@ -182,6 +185,7 @@ The bundled fonts use the [SIL Open Font License 1.1](https://openfontlicense.or
 - **Fast, compact search:** each version has its own lean full-text index that stores no second copy of the text. Results come back in Bible order straight from the index and stop at the result limit, so even very common words return in well under a second.
 - **Read aloud:** a pure-Kotlin `TtsController` queues one verse at a time and follows the reader across chapters and books. The Android speech engine and audio focus sit behind small interfaces, so the logic is unit-tested on the JVM, including announcements, the sleep timer, stopping points, offline-voice selection and missing-engine handling.
 - **Verse of the Day:** a curated rotation of 486 references is picked from the local date, so the page, notification and both widgets show the same verse all day. The optional reminder is a self-rescheduling WorkManager job; the widgets are drawn with Glance using the app's theme and accent (or the Follow app / Dark / Transparent widget theme), refresh around midnight, and follow the selected Bible.
+- **References browser and verse cards:** all 343,594 cross-reference rows are stored and read with keyset paging (a page boundary never repeats or skips a row, and deep pages cost the same as the first). One Compose renderer draws a card at its export pixel size (never in dp), so the PNG captured from the preview's graphics layer is identical at any phone font size or app size.
 - **Safe automatic backups:** the app saves through Android's folder picker, with no background service or storage permission. It reads each new backup back before deleting an old one, never backs up when there are no notes or highlights, and deletes only automatic backups made by the same install.
 - **Your data is kept separate:** highlights and notes live in their own database (`user.db`) and can be exported to a JSON backup, so updating or re-importing a Bible never touches them. Schema changes there always use a real migration.
 
@@ -215,8 +219,8 @@ On Windows, use `gradlew.bat`. To run a single test class:
 app/src/main/java/com/example/biblia/
 ├── data/        Room databases, XML import, repositories, backups, speech engine, version registry, app-icon switching, Verse of the Day
 ├── di/          AppContainer (manual DI) and the reader navigation bus
-├── domain/      Models and testable logic: references, search, Listen, backups, Verse of the Day
-├── ui/          Compose screens: reader, Listen player, selection and search, My Study, Verse of the Day, Manage Bibles, settings, theme
+├── domain/      Models and testable logic: references, search, Listen, backups, cross-references, verse cards, Verse of the Day
+├── ui/          Compose screens: reader, Listen player, selection and search, My Study, references browser, verse card, Verse of the Day, Manage Bibles, settings, theme
 └── widget/      Glance home-screen widgets (2×2 and 4×2)
 app/src/main/assets/bibles/     Bundled Bible XML files
 app/src/main/assets/votd/       Curated Verse of the Day rotation

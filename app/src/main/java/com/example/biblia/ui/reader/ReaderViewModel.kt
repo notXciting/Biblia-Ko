@@ -11,6 +11,7 @@ import com.example.biblia.data.BibleVersion
 import com.example.biblia.data.BibleVersionRegistry
 import com.example.biblia.data.catalog.BookCatalog
 import com.example.biblia.data.crossref.CrossRefItem
+import com.example.biblia.domain.crossref.CrossRefParser
 import com.example.biblia.di.AppContainer
 import com.example.biblia.di.openInReader
 import com.example.biblia.domain.model.BookNameLanguage
@@ -363,6 +364,10 @@ class ReaderViewModel(private val container: AppContainer) : ViewModel() {
         clearSelection()
         viewModelScope.launch { container.openInReader(version.id, item.book, item.chapter, item.verse) }
     }
+
+    /** Source-verse key of the selection's first verse, for the "Lahat" references link. */
+    fun referenceSourceKey(): Int? =
+        selectedVerses.minOrNull()?.let { CrossRefParser.key(book, chapter, it) }
 
     /** "Tala": note on the selected verses (combined verses included), then closes the panel. */
     fun noteSelection() {

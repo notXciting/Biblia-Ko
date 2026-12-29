@@ -9,6 +9,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.biblia.data.BibleVersionRegistry
 import com.example.biblia.domain.model.AccentColor
+import com.example.biblia.domain.card.CardAspect
+import com.example.biblia.domain.card.CardLayout
+import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTheme
+import com.example.biblia.domain.card.VerseCardStyle
 import com.example.biblia.domain.model.AppIcon
 import com.example.biblia.domain.model.AppLanguage
 import com.example.biblia.domain.model.AppSettings
@@ -60,6 +65,12 @@ class SettingsRepository(private val context: Context) {
         val BAR_SIZE = stringPreferencesKey("bar_size")
         val PAPER_GRAIN = booleanPreferencesKey("paper_grain")
         val READING_FONT = stringPreferencesKey("reading_font")
+        val CARD_THEME = stringPreferencesKey("card_theme")
+        val CARD_LAYOUT = stringPreferencesKey("card_layout")
+        val CARD_ASPECT = stringPreferencesKey("card_aspect")
+        val CARD_FONT = stringPreferencesKey("card_font")
+        val CARD_TEXTURE = stringPreferencesKey("card_texture")
+        val CARD_SHOW_VERSION = booleanPreferencesKey("card_show_version")
         /** One-time replacement of the old 1984 NIV data with the 2011 text. */
         val NIV_2011_MIGRATED = booleanPreferencesKey("niv_2011_migrated")
         /** One-time replacement of the old MBB12 data with the TAGMB'12 text. */
@@ -90,6 +101,12 @@ class SettingsRepository(private val context: Context) {
             barSize = enumOrDefault(p[Keys.BAR_SIZE], BarSize.NORMAL),
             paperGrain = p[Keys.PAPER_GRAIN] ?: false,
             readingFont = enumOrDefault(p[Keys.READING_FONT], ReadingFont.DEFAULT),
+            cardTheme = enumOrDefault(p[Keys.CARD_THEME], CardTheme.PAPER),
+            cardLayout = enumOrDefault(p[Keys.CARD_LAYOUT], CardLayout.CENTERED),
+            cardAspect = enumOrDefault(p[Keys.CARD_ASPECT], CardAspect.SQUARE),
+            cardFont = enumOrDefault(p[Keys.CARD_FONT], ReadingFont.DEFAULT),
+            cardTexture = enumOrDefault(p[Keys.CARD_TEXTURE], CardTexture.PAPER_GRAIN),
+            cardShowVersion = p[Keys.CARD_SHOW_VERSION] ?: true,
             tts = TtsPrefsStore.read(p),
         )
     }
@@ -114,6 +131,16 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setPaperGrain(value: Boolean) = edit { it[Keys.PAPER_GRAIN] = value }
     suspend fun setReadingFont(value: ReadingFont) = edit { it[Keys.READING_FONT] = value.name }
+
+    /** Remembers the last-used verse-card look (one write for all six fields). */
+    suspend fun setCardStyle(style: VerseCardStyle) = edit {
+        it[Keys.CARD_THEME] = style.theme.name
+        it[Keys.CARD_LAYOUT] = style.layout.name
+        it[Keys.CARD_ASPECT] = style.aspect.name
+        it[Keys.CARD_FONT] = style.font.name
+        it[Keys.CARD_TEXTURE] = style.texture.name
+        it[Keys.CARD_SHOW_VERSION] = style.showVersion
+    }
     suspend fun setBarSize(value: BarSize) = edit { it[Keys.BAR_SIZE] = value.name }
     suspend fun setShowCrossRefs(value: Boolean) = edit { it[Keys.SHOW_CROSS_REFS] = value }
     suspend fun setCrossRefFont(value: CrossRefFont) = edit { it[Keys.CROSS_REF_FONT] = value.name }
@@ -150,6 +177,12 @@ class SettingsRepository(private val context: Context) {
         p[Keys.BAR_SIZE] = s.barSize.name
         p[Keys.PAPER_GRAIN] = s.paperGrain
         p[Keys.READING_FONT] = s.readingFont.name
+        p[Keys.CARD_THEME] = s.cardTheme.name
+        p[Keys.CARD_LAYOUT] = s.cardLayout.name
+        p[Keys.CARD_ASPECT] = s.cardAspect.name
+        p[Keys.CARD_FONT] = s.cardFont.name
+        p[Keys.CARD_TEXTURE] = s.cardTexture.name
+        p[Keys.CARD_SHOW_VERSION] = s.cardShowVersion
         TtsPrefsStore.write(p, s.tts)
         // Voice names are per phone: unknown ones fall back to the best offline voice.
         s.tts.voices.forEach { (language, voice) -> p[TtsPrefsStore.voice(language)] = voice }

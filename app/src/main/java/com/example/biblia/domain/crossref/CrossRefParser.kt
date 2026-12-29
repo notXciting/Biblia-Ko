@@ -101,4 +101,11 @@ object CrossRefParser {
 
     /** Index key of a source verse: book * 1_000_000 + chapter * 1_000 + verse. */
     fun key(book: Int, chapter: Int, verse: Int): Int = book * 1_000_000 + chapter * 1_000 + verse
+
+    /** Inverse of [key]: the (book, chapter, verse) of a source key. */
+    fun decode(key: Int): Triple<Int, Int, Int> {
+        val book = key / 1_000_000
+        val rest = key % 1_000_000
+        return Triple(book, rest / 1_000, rest % 1_000)
+    }
 }

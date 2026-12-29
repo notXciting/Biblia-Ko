@@ -367,4 +367,69 @@
     <string name="widget_theme_follow">Follow app</string>
     <string name="widget_theme_dark">Dark</string>
     <string name="widget_theme_transparent">Transparent</string>
+
+    <!-- ===== Highlight colour names ===== -->
+    <string name="highlight_color_yellow">Yellow</string>
+    <string name="highlight_color_green">Green</string>
+    <string name="highlight_color_blue">Blue</string>
+    <string name="highlight_color_pink">Pink</string>
+    <string name="highlight_color_purple">Purple</string>
+
+    <!-- ===== References browser ===== -->
+    <string name="references_title">Cross-references</string>
+    <string name="references_open_all">All</string>
+    <string name="references_sort_votes">Top votes</string>
+    <string name="references_sort_canon">Canon</string>
+    <string name="references_testament_all">All</string>
+    <string name="references_testament_ot">Old Testament</string>
+    <string name="references_testament_nt">New Testament</string>
+    <string name="references_book_all">All books</string>
+    <string name="references_book_picker_title">Choose a book</string>
+    <string name="references_min_votes_all">Any votes</string>
+    <string name="references_min_votes">≥ %1$d votes</string>
+    <string name="references_votes">%1$d votes</string>
+    <string name="references_from_verse">From %1$s</string>
+    <string name="references_empty">No matching references</string>
+    <string name="references_loading">Preparing references…</string>
+    <string name="references_credit">%1$,d references from OpenBible.info (CC BY 4.0)</string>
+    <string name="cd_references_clear_verse">Remove verse filter</string>
+
+    <!-- Verse card image maker -->
+    <string name="verse_action_card">Card</string>
+    <string name="card_title">Verse Card</string>
+    <string name="card_section_theme">Theme</string>
+    <string name="card_section_layout">Layout</string>
+    <string name="card_section_aspect">Aspect ratio</string>
+    <string name="card_section_font">Font</string>
+    <string name="card_section_texture">Texture</string>
+    <string name="card_show_version">Show version</string>
+    <string name="card_action_share">Share</string>
+    <string name="card_action_save">Save image</string>
+    <string name="card_shared_toast">Image ready to share</string>
+    <string name="card_saved_toast">Image saved</string>
+    <string name="card_save_failed">Couldn\'t save the image</string>
+    <string name="card_loading">Preparing the verse…</string>
+    <string name="card_unavailable">Couldn\'t load the verse for the card</string>
+    <string name="cd_card_preview">Verse card preview</string>
+    <string name="card_theme_paper">Paper</string>
+    <string name="card_theme_ivory">Ivory</string>
+    <string name="card_theme_sage">Sage</string>
+    <string name="card_theme_sunrise">Sunrise</string>
+    <string name="card_theme_forest">Forest</string>
+    <string name="card_theme_ocean">Ocean</string>
+    <string name="card_theme_blush">Blush</string>
+    <string name="card_theme_midnight">Midnight</string>
+    <string name="card_layout_centered">Centered</string>
+    <string name="card_layout_top_left">Top left</string>
+    <string name="card_layout_framed">Framed</string>
+    <string name="card_layout_quote">Quote marks</string>
+    <string name="card_aspect_square">1:1</string>
+    <string name="card_aspect_portrait">4:5</string>
+    <string name="card_aspect_story">9:16</string>
+    <string name="card_aspect_wide">16:9</string>
+    <string name="card_texture_none">None</string>
+    <string name="card_texture_paper_grain">Paper grain</string>
+    <string name="card_texture_linen">Linen</string>
+    <string name="card_texture_speckle">Speckle</string>
+    <string name="card_texture_vignette">Vignette</string>
 </resources>

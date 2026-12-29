@@ -78,6 +78,9 @@ object BackupCodec {
         put("showCrossRefs", s.showCrossRefs); put("crossRefFont", s.crossRefFont.name)
         put("barSize", s.barSize.name); put("paperGrain", s.paperGrain)
         put("readingFont", s.readingFont.name)
+        put("cardTheme", s.cardTheme.name); put("cardLayout", s.cardLayout.name)
+        put("cardAspect", s.cardAspect.name); put("cardFont", s.cardFont.name)
+        put("cardTexture", s.cardTexture.name); put("cardShowVersion", s.cardShowVersion)
         put("ttsRate", s.tts.rate.toDouble()); put("ttsPitch", s.tts.pitch.toDouble())
         // For app versions before announcement styles (4.2 and older).
         put("ttsSpeakVerseNumbers", s.tts.parts.verse != VerseAnnounce.NONE)
@@ -108,6 +111,12 @@ object BackupCodec {
             barSize = enumOf(o, "barSize", d.barSize),
             paperGrain = o.optBoolean("paperGrain", d.paperGrain),
             readingFont = enumOf(o, "readingFont", d.readingFont),
+            cardTheme = enumOf(o, "cardTheme", d.cardTheme),
+            cardLayout = enumOf(o, "cardLayout", d.cardLayout),
+            cardAspect = enumOf(o, "cardAspect", d.cardAspect),
+            cardFont = enumOf(o, "cardFont", d.cardFont),
+            cardTexture = enumOf(o, "cardTexture", d.cardTexture),
+            cardShowVersion = o.optBoolean("cardShowVersion", d.cardShowVersion),
             tts = TtsPrefs(
                 rate = o.optDouble("ttsRate", 1.0).toFloat().coerceIn(TtsPrefs.MIN_RATE, TtsPrefs.MAX_RATE),
                 pitch = o.optDouble("ttsPitch", 1.0).toFloat().coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH),

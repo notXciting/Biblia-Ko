@@ -368,4 +368,69 @@
     <string name="widget_theme_follow">Sundan ang app</string>
     <string name="widget_theme_dark">Madilim</string>
     <string name="widget_theme_transparent">Transparent</string>
+
+    <!-- ===== Highlight colour names ===== -->
+    <string name="highlight_color_yellow">Dilaw</string>
+    <string name="highlight_color_green">Berde</string>
+    <string name="highlight_color_blue">Asul</string>
+    <string name="highlight_color_pink">Rosas</string>
+    <string name="highlight_color_purple">Lila</string>
+
+    <!-- ===== References browser ===== -->
+    <string name="references_title">Mga Kaugnay na Talata</string>
+    <string name="references_open_all">Lahat</string>
+    <string name="references_sort_votes">Maraming boto</string>
+    <string name="references_sort_canon">Kanon</string>
+    <string name="references_testament_all">Lahat</string>
+    <string name="references_testament_ot">Lumang Tipan</string>
+    <string name="references_testament_nt">Bagong Tipan</string>
+    <string name="references_book_all">Lahat ng aklat</string>
+    <string name="references_book_picker_title">Pumili ng aklat</string>
+    <string name="references_min_votes_all">Kahit anong boto</string>
+    <string name="references_min_votes">≥ %1$d boto</string>
+    <string name="references_votes">%1$d boto</string>
+    <string name="references_from_verse">Mula sa %1$s</string>
+    <string name="references_empty">Walang tumugmang reperensya</string>
+    <string name="references_loading">Inaayos ang mga reperensya…</string>
+    <string name="references_credit">%1$,d na reperensya mula sa OpenBible.info (CC BY 4.0)</string>
+    <string name="cd_references_clear_verse">Alisin ang filter sa talata</string>
+
+    <!-- Verse card image maker -->
+    <string name="verse_action_card">Larawan</string>
+    <string name="card_title">Larawan ng Talata</string>
+    <string name="card_section_theme">Tema</string>
+    <string name="card_section_layout">Disenyo</string>
+    <string name="card_section_aspect">Hugis</string>
+    <string name="card_section_font">Font</string>
+    <string name="card_section_texture">Tekstura</string>
+    <string name="card_show_version">Ipakita ang bersyon</string>
+    <string name="card_action_share">Ibahagi</string>
+    <string name="card_action_save">I-save ang larawan</string>
+    <string name="card_shared_toast">Handa nang ibahagi ang larawan</string>
+    <string name="card_saved_toast">Nai-save ang larawan</string>
+    <string name="card_save_failed">Hindi mai-save ang larawan</string>
+    <string name="card_loading">Inaayos ang talata…</string>
+    <string name="card_unavailable">Hindi ma-load ang talata para sa larawan</string>
+    <string name="cd_card_preview">Preview ng larawan ng talata</string>
+    <string name="card_theme_paper">Papel</string>
+    <string name="card_theme_ivory">Marfil</string>
+    <string name="card_theme_sage">Sage</string>
+    <string name="card_theme_sunrise">Pagsikat</string>
+    <string name="card_theme_forest">Gubat</string>
+    <string name="card_theme_ocean">Karagatan</string>
+    <string name="card_theme_blush">Rosas</string>
+    <string name="card_theme_midnight">Hatinggabi</string>
+    <string name="card_layout_centered">Nakasentro</string>
+    <string name="card_layout_top_left">Kaliwang taas</string>
+    <string name="card_layout_framed">Naka-frame</string>
+    <string name="card_layout_quote">Sipi</string>
+    <string name="card_aspect_square">1:1</string>
+    <string name="card_aspect_portrait">4:5</string>
+    <string name="card_aspect_story">9:16</string>
+    <string name="card_aspect_wide">16:9</string>
+    <string name="card_texture_none">Wala</string>
+    <string name="card_texture_paper_grain">Granula ng papel</string>
+    <string name="card_texture_linen">Lino</string>
+    <string name="card_texture_speckle">Batik</string>
+    <string name="card_texture_vignette">Vignette</string>
 </resources>

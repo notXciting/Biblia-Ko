@@ -9,8 +9,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,12 +20,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
@@ -39,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.biblia.R
@@ -47,7 +53,7 @@ import com.example.biblia.ui.components.HighlightPickerRow
 
 /**
  * Verse selection panel: reference header, highlighter colors, and actions
- * (copy, share, compare across versions, note). Slides up from the bottom.
+ * (copy, share, compare across versions, note, verse card). Slides up from the bottom.
  * [activeColor] = the color every selected verse already has (checkmark);
  * [anyHighlighted] shows the "remove highlight" button.
  */
@@ -63,6 +69,7 @@ fun VerseActionBar(
     onShare: () -> Unit,
     onCompare: () -> Unit,
     onNote: () -> Unit,
+    onCard: () -> Unit,
     onClose: () -> Unit,
     /** Shown under the actions (cross-references); empty by default. */
     footer: @Composable () -> Unit = {},
@@ -108,17 +115,28 @@ fun VerseActionBar(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(top = 14.dp, bottom = 12.dp, end = 12.dp),
                 )
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(end = 12.dp),
                 ) {
-                    val item = Modifier.weight(1f)
-                    ActionItem(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), onCopy, item)
-                    ActionItem(Icons.Outlined.Share, stringResource(R.string.action_share), onShare, item)
-                    ActionItem(Icons.Outlined.Translate, stringResource(R.string.verse_action_compare), onCompare, item)
-                    ActionItem(Icons.Outlined.EditNote, stringResource(R.string.verse_action_note), onNote, item)
+                    // Even spread when all actions fit; scrolls sideways when large
+                    // fonts (or more actions) need more room than the panel has.
+                    val minRowWidth = maxWidth
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.Top,
+                        modifier = Modifier
+                            .horizontalScroll(rememberScrollState())
+                            .widthIn(min = minRowWidth),
+                    ) {
+                        val item = Modifier.widthIn(min = 64.dp, max = 104.dp)
+                        ActionItem(Icons.Outlined.ContentCopy, stringResource(R.string.action_copy), onCopy, item)
+                        ActionItem(Icons.Outlined.Share, stringResource(R.string.action_share), onShare, item)
+                        ActionItem(Icons.Outlined.Translate, stringResource(R.string.verse_action_compare), onCompare, item)
+                        ActionItem(Icons.Outlined.EditNote, stringResource(R.string.verse_action_note), onNote, item)
+                        ActionItem(Icons.Outlined.Image, stringResource(R.string.verse_action_card), onCard, item)
+                    }
                 }
                 footer()
             }
@@ -149,7 +167,8 @@ private fun ActionItem(icon: ImageVector, label: String, onClick: () -> Unit, mo
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

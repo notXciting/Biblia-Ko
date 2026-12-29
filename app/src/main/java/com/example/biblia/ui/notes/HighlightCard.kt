@@ -41,12 +41,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.biblia.R
 import com.example.biblia.domain.model.HighlightColor
 import com.example.biblia.ui.KeepAppLocale
+import com.example.biblia.ui.theme.icon
+import com.example.biblia.ui.theme.nameRes
 import com.example.biblia.ui.reader.formatNoteDate
 import com.example.biblia.ui.theme.LocalReadingType
 
@@ -139,16 +144,29 @@ private fun ColorPickRow(current: HighlightColor, onPick: (HighlightColor) -> Un
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HighlightColor.entries.forEach { color ->
+                val description = stringResource(color.nameRes)
                 Box(
-                    Modifier
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
                         .background(if (color == current) MaterialTheme.colorScheme.onSurface else Color.Transparent)
                         .padding(3.dp)
                         .clip(CircleShape)
                         .background(Color(color.argb))
-                        .clickable { onPick(color) },
-                )
+                        .clickable { onPick(color) }
+                        .semantics {
+                            contentDescription = description
+                            selected = color == current
+                        },
+                ) {
+                    Icon(
+                        imageVector = color.icon,
+                        contentDescription = null,
+                        tint = Color(0xFF3A3328),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
     }
