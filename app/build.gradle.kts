@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.notxciting.bibliako"
         minSdk = 24
         targetSdk = 35
-        versionCode = 17
-        versionName = "5.1.1"
+        versionCode = 18
+        versionName = "5.2.0"
     }
 
     testOptions {

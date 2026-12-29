@@ -22,7 +22,7 @@
 
 Biblia Ko works **completely offline**. It needs no account and no internet, and asks for **no permissions by default** (no internet, storage, location, and so on). The only optional exception is the daily Verse of the Day reminder, which needs Android's notification permission on Android 13+. It bundles eleven translations (two Tagalog, nine English), searches across the whole Bible quickly, opens any verse instantly, and can **read the Bible aloud** in Tagalog or English using your phone's built-in offline voices.
 
-> **New in 5.1.1:** **Updated MBB12 text** — the Magandang Balita Biblia (2012) text is updated; after updating, the old MBB12 data is replaced once (the import screen may show briefly). Highlights and notes are untouched. The **Verse of the Day widgets** also get better sizing and previews.
+> **New in 5.2.0:** **Verse card (Larawan)** — turn any verse into a picture to share or save: eight themes, four layouts, 1:1, 4:5, 9:16 and 16:9 sizes, seven reading fonts, four text sizes (Small, Medium, Large, Extra large) and five textures; the reference and Bible version are never cut off, at any layout or aspect ratio. **All references (Lahat)** — browse every cross-reference offline, sorted by top votes or canon order and filtered by testament, source book and minimum votes. Everything now fits at large text and app sizes, each highlight colour has its own symbol, and the **Verse of the Day widgets** get a new adaptive 2×2 and 4×2 design.
 
 ## Features
 
