@@ -81,6 +81,7 @@ object BackupCodec {
         put("cardTheme", s.cardTheme.name); put("cardLayout", s.cardLayout.name)
         put("cardAspect", s.cardAspect.name); put("cardFont", s.cardFont.name)
         put("cardTexture", s.cardTexture.name); put("cardShowVersion", s.cardShowVersion)
+        put("cardTextSize", s.cardTextSize.name)
         put("ttsRate", s.tts.rate.toDouble()); put("ttsPitch", s.tts.pitch.toDouble())
         // For app versions before announcement styles (4.2 and older).
         put("ttsSpeakVerseNumbers", s.tts.parts.verse != VerseAnnounce.NONE)
@@ -117,6 +118,7 @@ object BackupCodec {
             cardFont = enumOf(o, "cardFont", d.cardFont),
             cardTexture = enumOf(o, "cardTexture", d.cardTexture),
             cardShowVersion = o.optBoolean("cardShowVersion", d.cardShowVersion),
+            cardTextSize = enumOf(o, "cardTextSize", d.cardTextSize),
             tts = TtsPrefs(
                 rate = o.optDouble("ttsRate", 1.0).toFloat().coerceIn(TtsPrefs.MIN_RATE, TtsPrefs.MAX_RATE),
                 pitch = o.optDouble("ttsPitch", 1.0).toFloat().coerceIn(TtsPrefs.MIN_PITCH, TtsPrefs.MAX_PITCH),

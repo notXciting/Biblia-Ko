@@ -401,6 +401,11 @@
     <string name="card_section_layout">Layout</string>
     <string name="card_section_aspect">Aspect ratio</string>
     <string name="card_section_font">Font</string>
+    <string name="card_section_text_size">Text size</string>
+    <string name="card_size_small">Small</string>
+    <string name="card_size_medium">Medium</string>
+    <string name="card_size_large">Large</string>
+    <string name="card_size_xlarge">Extra large</string>
     <string name="card_section_texture">Texture</string>
     <string name="card_show_version">Show version</string>
     <string name="card_action_share">Share</string>

@@ -5,6 +5,7 @@ import com.example.biblia.domain.backup.BackupData
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.model.AppSettings
 import com.example.biblia.domain.model.ReadingFont
@@ -24,11 +25,13 @@ class CardBackupTest {
             cardFont = ReadingFont.ATKINSON,
             cardTexture = CardTexture.SPECKLE,
             cardShowVersion = false,
+            cardTextSize = CardTextSize.XLARGE,
         )
         val raw = BackupCodec.encode(BackupData(exportedAt = 1, appVersion = "1", settings = settings, highlights = emptyList(), notes = emptyList()))
         val back = BackupCodec.decode(raw).settings!!
         assertEquals(settings.cardStyle, back.cardStyle)
         assertEquals(CardTexture.SPECKLE, back.cardTexture)
+        assertEquals(CardTextSize.XLARGE, back.cardTextSize)
     }
 
     @Test
@@ -43,5 +46,7 @@ class CardBackupTest {
         assertEquals(CardTexture.PAPER_GRAIN, back.cardTexture)
         assertEquals(true, back.cardShowVersion)
         assertFalse(back.cardStyle.showVersion == false)
+        assertEquals(CardTextSize.MEDIUM, back.cardTextSize)
+        assertEquals(CardTextSize.MEDIUM, back.cardStyle.textSize)
     }
 }

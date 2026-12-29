@@ -11,6 +11,7 @@ import com.example.biblia.di.AppContainer
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.card.VerseCardArgs
 import com.example.biblia.domain.card.VerseCardData
@@ -76,6 +77,8 @@ class VerseCardViewModel(
     fun setTexture(style: VerseCardStyle, texture: CardTexture) = persist(style.copy(texture = texture))
 
     fun setShowVersion(style: VerseCardStyle, show: Boolean) = persist(style.copy(showVersion = show))
+
+    fun setTextSize(style: VerseCardStyle, size: CardTextSize) = persist(style.copy(textSize = size))
 
     private fun persist(style: VerseCardStyle) {
         viewModelScope.launch { runCatching { container.settingsRepository.setCardStyle(style) } }

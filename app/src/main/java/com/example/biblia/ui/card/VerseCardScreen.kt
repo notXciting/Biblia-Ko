@@ -83,6 +83,7 @@ import com.example.biblia.di.AppContainer
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.card.VerseCardArgs
 import com.example.biblia.domain.card.VerseCardData
@@ -99,8 +100,8 @@ import kotlin.math.min
  * "Larawan ng Talata": the verse-card maker. The preview draws the card at its
  * full export size (1080px edge) inside a scaled graphics layer, so the PNG
  * captured from [layer] is pixel-identical to what Compose drew — at any phone
- * font size or app UI size. Controls: theme, layout, aspect, font, texture,
- * show-version. Share sends the PNG through FileProvider; Save writes to the
+ * font size or app UI size. Controls: theme, layout, aspect, font, text size,
+ * texture, show-version. Share sends the PNG through FileProvider; Save writes to the
  * gallery on Android 10+ (MediaStore) or through the system save dialog below.
  */
 @Composable
@@ -255,6 +256,10 @@ private fun VerseCardEditor(
             SectionTitle(stringResource(R.string.card_section_font))
             ChipRow(ReadingFont.entries, style.font, { readingFontName(it) }) {
                 vm.setFont(style, it)
+            }
+            SectionTitle(stringResource(R.string.card_section_text_size))
+            ChipRow(CardTextSize.entries, style.textSize, { stringResource(CardLabels.textSize(it)) }) {
+                vm.setTextSize(style, it)
             }
             SectionTitle(stringResource(R.string.card_section_texture))
             ChipRow(CardTexture.entries, style.texture, { stringResource(CardLabels.texture(it)) }) {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.card.VerseCardStyle
 
@@ -267,8 +268,9 @@ data class AppSettings(
     val cardFont: ReadingFont = ReadingFont.DEFAULT,
     val cardTexture: CardTexture = CardTexture.PAPER_GRAIN,
     val cardShowVersion: Boolean = true,
+    val cardTextSize: CardTextSize = CardTextSize.MEDIUM,
 ) {
-    /** The card style these six preferences describe. */
+    /** The card style these seven preferences describe. */
     val cardStyle: VerseCardStyle
         get() = VerseCardStyle(
             theme = cardTheme,
@@ -277,6 +279,7 @@ data class AppSettings(
             font = cardFont,
             texture = cardTexture,
             showVersion = cardShowVersion,
+            textSize = cardTextSize,
         )
 }
 

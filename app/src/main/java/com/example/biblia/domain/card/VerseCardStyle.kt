@@ -18,6 +18,21 @@ enum class CardTexture { NONE, PAPER_GRAIN, LINEN, SPECKLE, VIGNETTE }
 enum class CardLayout { CENTERED, TOP_LEFT, FRAMED, QUOTE_MARKS }
 
 /**
+ * Verse text size adjustment. [MEDIUM] keeps the pure auto-fit. Larger sizes
+ * raise the auto-fit ceiling by [scale] and trim the card's padding and gaps
+ * so even a verse that already fills the card grows; [SMALL] shrinks the text
+ * and gives it more breathing room. The verse always stays auto-fitted so it
+ * never pushes the reference or version off the card. Persisted in settings
+ * and backups.
+ */
+enum class CardTextSize(val scale: Float) {
+    SMALL(0.8f),
+    MEDIUM(1.0f),
+    LARGE(1.2f),
+    XLARGE(1.4f),
+}
+
+/**
  * Background presets for a verse card. Colours are opaque ARGB longs stored in
  * the domain so backups and settings never depend on Compose types.
  * [backgroundBottom] null means a solid [backgroundTop]; otherwise a linear
@@ -60,6 +75,7 @@ data class VerseCardStyle(
     val font: ReadingFont = ReadingFont.DEFAULT,
     val texture: CardTexture = theme.defaultTexture,
     val showVersion: Boolean = true,
+    val textSize: CardTextSize = CardTextSize.MEDIUM,
 )
 
 /**

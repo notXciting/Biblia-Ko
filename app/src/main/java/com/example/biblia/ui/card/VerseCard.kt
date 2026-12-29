@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.example.biblia.R
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTexture
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.card.VerseCardData
@@ -60,8 +61,11 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Line-height factor of the verse text (multiplied by the typeface's own factor). */
+internal const val VERSE_LINE_FACTOR = 1.30f
 
 /**
  * Geometry of one card, all in EXPORT PIXELS (never dp): the same numbers at
@@ -76,7 +80,6 @@ internal class CardMetrics(
     val frameInset: Float,
     val frameStroke: Float,
     val textBoxWidth: Float,
-    val textBoxHeight: Float,
     val referencePx: Float,
     val versionPx: Float,
     val referenceGap: Float,
@@ -89,50 +92,52 @@ internal class CardMetrics(
     val maxVersePx: Float,
 )
 
-/** Pure geometry for [layout] at [widthPx] x [heightPx]; [showVersion] reserves the version line. */
+/**
+ * Pure geometry for [layout] at [widthPx] x [heightPx]. [textSize] raises the
+ * verse ceiling and trims the surrounding air for larger sizes (and does the
+ * reverse for smaller ones), so every verse — even one already filling the
+ * card — changes size when the setting changes. Footer and decoration heights
+ * are measured separately in [VerseCard] via [verseBoxHeightPx].
+ */
 internal fun cardMetrics(
     layout: CardLayout,
     widthPx: Float,
     heightPx: Float,
-    showVersion: Boolean,
+    textSize: CardTextSize = CardTextSize.MEDIUM,
 ): CardMetrics {
+    val scale = textSize.scale
+    // Air shrinks faster than the text grows so a box-limited verse still has
+    // room to grow; smaller text gets proportionally more breathing room.
+    val air = 1f / (scale * sqrt(scale))
     val referencePx = widthPx * 0.036f
     val versionPx = widthPx * 0.026f
-    val referenceGap = heightPx * 0.045f
-    val versionGap = versionPx * 0.35f
-    val refBlock = referencePx * 1.45f + (if (showVersion) versionGap + versionPx * 1.45f else 0f)
-    val short = min(widthPx, heightPx)
-    val quotePx = short * 0.24f
-    val quoteGap = heightPx * 0.015f
+    val referenceGap = heightPx * 0.045f * air
+    val quotePx = min(widthPx, heightPx) * 0.24f
+    val quoteGap = heightPx * 0.015f * air
     val accentBarW = widthPx * 0.07f
     val accentBarH = (widthPx * 0.005f).coerceAtLeast(3f)
-    val accentBarGap = heightPx * 0.03f
+    val accentBarGap = heightPx * 0.03f * air
     val frameInset = widthPx * 0.042f
     val frameStroke = (widthPx * 0.0035f).coerceAtLeast(2f)
 
-    var padX = widthPx * 0.11f
-    var padY = heightPx * 0.11f
-    var reserve = 0f
+    var padX = widthPx * 0.11f * air
+    var padY = heightPx * 0.11f * air
     when (layout) {
         CardLayout.CENTERED -> Unit
         CardLayout.TOP_LEFT -> {
-            padX = widthPx * 0.09f
-            padY = heightPx * 0.10f
-            reserve = accentBarH + accentBarGap
+            padX = widthPx * 0.09f * air
+            padY = heightPx * 0.10f * air
         }
         CardLayout.FRAMED -> {
-            padX = frameInset + widthPx * 0.085f
-            padY = frameInset + heightPx * 0.085f
+            padX = frameInset + widthPx * 0.085f * air
+            padY = frameInset + heightPx * 0.085f * air
         }
         CardLayout.QUOTE_MARKS -> {
-            padX = widthPx * 0.10f
-            padY = heightPx * 0.09f
-            reserve = quotePx * 0.88f + quoteGap
+            padX = widthPx * 0.10f * air
+            padY = heightPx * 0.09f * air
         }
     }
     val textBoxWidth = widthPx - 2f * padX
-    val textBoxHeight = (heightPx - 2f * padY - refBlock - referenceGap - reserve)
-        .coerceAtLeast(min(widthPx, heightPx) * 0.18f)
     return CardMetrics(
         width = widthPx,
         height = heightPx,
@@ -141,7 +146,6 @@ internal fun cardMetrics(
         frameInset = frameInset,
         frameStroke = frameStroke,
         textBoxWidth = textBoxWidth,
-        textBoxHeight = textBoxHeight,
         referencePx = referencePx,
         versionPx = versionPx,
         referenceGap = referenceGap,
@@ -150,9 +154,33 @@ internal fun cardMetrics(
         accentBarW = accentBarW,
         accentBarH = accentBarH,
         accentBarGap = accentBarGap,
-        minVersePx = widthPx * 0.032f,
-        maxVersePx = widthPx * 0.086f,
+        // A low emergency floor (about 13 px on a 1080 card) so even the
+        // longest selections shrink to fit instead of pushing the reference
+        // and version out of the card.
+        minVersePx = widthPx * 0.012f,
+        maxVersePx = widthPx * 0.086f * scale,
     )
+}
+
+/**
+ * Vertical room left for the verse text: the card minus its padding, the
+ * layout's decoration (accent bar or opening quote) and the measured footer
+ * (reference + version). Never negative.
+ */
+internal fun verseBoxHeightPx(
+    metrics: CardMetrics,
+    layout: CardLayout,
+    referenceHeightPx: Float,
+    versionHeightPx: Float,
+    quoteHeightPx: Float = 0f,
+): Float {
+    val decoration = when (layout) {
+        CardLayout.CENTERED, CardLayout.FRAMED -> 0f
+        CardLayout.TOP_LEFT -> metrics.accentBarH + metrics.accentBarGap
+        CardLayout.QUOTE_MARKS -> quoteHeightPx + metrics.quoteGap
+    }
+    val footer = referenceHeightPx + versionHeightPx + metrics.referenceGap
+    return (metrics.height - 2f * metrics.padY - decoration - footer).coerceAtLeast(1f)
 }
 
 /** Solid background or an angled linear gradient (CSS convention: 180 = top to bottom). */
@@ -190,9 +218,12 @@ private class AngledGradientBrush(
  * Draws one verse card at its EXACT export size ([CardAspect.widthPx] x
  * [CardAspect.heightPx] pixels): every size is computed in pixels and only
  * converted to dp/sp for layout, so the picture is identical at any phone font
- * size and app UI size. The verse font is the largest that fits the padded
- * text area. When [layer] is given, the card records itself into it so
- * `layer.toImageBitmap()` captures the full-resolution card, not the preview.
+ * size and app UI size. The verse font is the largest that fits the measured
+ * text area (footer and decoration are measured, never estimated), and the
+ * verse is the only weighted child so the reference and version can never be
+ * squeezed off the card. When [layer] is given, the card records itself into
+ * it so `layer.toImageBitmap()` captures the full-resolution card, not the
+ * preview.
  */
 @Composable
 fun VerseCard(
@@ -208,25 +239,13 @@ fun VerseCard(
     val aspect = style.aspect
     val widthPx = aspect.widthPx.toFloat()
     val heightPx = aspect.heightPx.toFloat()
-    val metrics = remember(style.layout, widthPx, heightPx, style.showVersion) {
-        cardMetrics(style.layout, widthPx, heightPx, style.showVersion)
+    val metrics = remember(style.layout, widthPx, heightPx, style.textSize) {
+        cardMetrics(style.layout, widthPx, heightPx, style.textSize)
     }
     val align = if (style.layout == CardLayout.TOP_LEFT || style.layout == CardLayout.QUOTE_MARKS) {
         TextAlign.Start
     } else {
         TextAlign.Center
-    }
-    val versePx = remember(data.text, metrics, reading, align, density) {
-        fitVerseSize(measurer, data.text, reading.family, reading.lineHeight, align, density, metrics)
-    }
-    val verseStyle = with(density) {
-        TextStyle(
-            fontFamily = reading.family,
-            fontWeight = FontWeight.Normal,
-            fontSize = versePx.toSp(),
-            lineHeight = (versePx * 1.30f * reading.lineHeight).toSp(),
-            textAlign = align,
-        )
     }
     val referenceStyle = with(density) {
         TextStyle(
@@ -253,7 +272,46 @@ fun VerseCard(
             fontFamily = FontFamily.Serif,
             fontWeight = FontWeight.Bold,
             fontSize = metrics.quotePx.toSp(),
-            lineHeight = (metrics.quotePx * 0.88f).toSp(),
+            lineHeight = metrics.quotePx.toSp(),
+        )
+    }
+    // The footer and the quote glyph are measured with the same styles the
+    // composable draws them with, so the verse box never over- or under-counts
+    // them on any aspect ratio or layout.
+    val boxHeightPx = remember(
+        data.reference,
+        data.version,
+        style.showVersion,
+        style.layout,
+        metrics,
+        referenceStyle,
+        versionStyle,
+        quoteStyle,
+        density,
+    ) {
+        val referenceH = measureTextHeightPx(measurer, data.reference, referenceStyle, metrics.textBoxWidth, maxLines = 1, softWrap = false)
+        val versionH = if (style.showVersion) {
+            measureTextHeightPx(measurer, data.version, versionStyle, metrics.textBoxWidth, maxLines = 1, softWrap = false)
+        } else {
+            0f
+        }
+        val quoteH = if (style.layout == CardLayout.QUOTE_MARKS) {
+            measureTextHeightPx(measurer, "\u201C", quoteStyle, metrics.textBoxWidth, maxLines = 1, softWrap = false)
+        } else {
+            0f
+        }
+        verseBoxHeightPx(metrics, style.layout, referenceH, versionH, quoteH)
+    }
+    val fitted = remember(data.text, metrics, reading, align, density, boxHeightPx) {
+        fitVerse(measurer, data.text, reading.family, reading.lineHeight, align, density, metrics, boxHeightPx)
+    }
+    val verseStyle = with(density) {
+        TextStyle(
+            fontFamily = reading.family,
+            fontWeight = FontWeight.Normal,
+            fontSize = fitted.sizePx.toSp(),
+            lineHeight = (fitted.sizePx * VERSE_LINE_FACTOR * reading.lineHeight).toSp(),
+            textAlign = align,
         )
     }
     val grainBrush = if (style.texture == CardTexture.PAPER_GRAIN) rememberCardGrainBrush() else null
@@ -276,6 +334,8 @@ fun VerseCard(
             style = style,
             metrics = metrics,
             verseStyle = verseStyle,
+            verseHeightPx = fitted.heightPx,
+            verseMaxLines = fitted.maxLines,
             referenceStyle = referenceStyle,
             versionStyle = versionStyle,
             quoteStyle = quoteStyle,
@@ -284,8 +344,36 @@ fun VerseCard(
     }
 }
 
-/** Largest verse font (in export pixels) whose layout fits the padded text box. */
-internal fun fitVerseSize(
+/** Height (in export pixels) the given text occupies on one line at [style]. */
+private fun measureTextHeightPx(
+    measurer: TextMeasurer,
+    text: String,
+    style: TextStyle,
+    maxWidthPx: Float,
+    maxLines: Int,
+    softWrap: Boolean,
+): Float {
+    val result = measurer.measure(
+        text = AnnotatedString(text),
+        style = style,
+        overflow = TextOverflow.Ellipsis,
+        softWrap = softWrap,
+        maxLines = maxLines,
+        constraints = Constraints(maxWidth = maxWidthPx.toInt().coerceAtLeast(1)),
+    )
+    return result.size.height.toFloat()
+}
+
+/** The chosen verse size, the height it occupies and its line budget (export pixels). */
+internal data class FittedVerse(val sizePx: Float, val heightPx: Float, val maxLines: Int)
+
+/**
+ * Largest verse font (in export pixels) whose layout fits the measured text
+ * box, together with the exact height that text will take. The height is used
+ * as a fixed layout height for the verse, so it can never grow past the box
+ * and push the reference and version off the card.
+ */
+internal fun fitVerse(
     measurer: TextMeasurer,
     text: String,
     family: FontFamily,
@@ -293,34 +381,51 @@ internal fun fitVerseSize(
     align: TextAlign,
     density: Density,
     metrics: CardMetrics,
-): Float {
-    val constraints = Constraints(
-        maxWidth = metrics.textBoxWidth.roundToInt().coerceAtLeast(1),
-        maxHeight = metrics.textBoxHeight.roundToInt().coerceAtLeast(1),
-    )
+    boxHeightPx: Float,
+): FittedVerse {
+    val height = boxHeightPx.coerceAtLeast(1f)
+    val maxWidth = metrics.textBoxWidth.toInt().coerceAtLeast(1)
     val annotated = AnnotatedString(text)
+    fun styleFor(px: Float): TextStyle = with(density) {
+        TextStyle(
+            fontFamily = family,
+            fontWeight = FontWeight.Normal,
+            fontSize = px.toSp(),
+            lineHeight = (px * VERSE_LINE_FACTOR * lineHeightFactor).toSp(),
+            textAlign = align,
+        )
+    }
     fun fits(px: Float): Boolean {
-        val style = with(density) {
-            TextStyle(
-                fontFamily = family,
-                fontWeight = FontWeight.Normal,
-                fontSize = px.toSp(),
-                lineHeight = (px * 1.30f * lineHeightFactor).toSp(),
-                textAlign = align,
-            )
+        val result = measurer.measure(
+            text = annotated,
+            style = styleFor(px),
+            constraints = Constraints(maxWidth = maxWidth, maxHeight = height.toInt().coerceAtLeast(1)),
+        )
+        return !result.hasVisualOverflow && result.size.height <= height
+    }
+    val size = when {
+        fits(metrics.maxVersePx) -> metrics.maxVersePx
+        !fits(metrics.minVersePx) -> metrics.minVersePx
+        else -> {
+            var lo = metrics.minVersePx
+            var hi = metrics.maxVersePx
+            repeat(12) {
+                val mid = (lo + hi) / 2f
+                if (fits(mid)) lo = mid else hi = mid
+            }
+            lo
         }
-        val result = measurer.measure(text = annotated, style = style, constraints = constraints)
-        return !result.hasVisualOverflow && result.size.height <= metrics.textBoxHeight
     }
-    if (fits(metrics.maxVersePx)) return metrics.maxVersePx
-    if (!fits(metrics.minVersePx)) return metrics.minVersePx
-    var lo = metrics.minVersePx
-    var hi = metrics.maxVersePx
-    repeat(12) {
-        val mid = (lo + hi) / 2f
-        if (fits(mid)) lo = mid else hi = mid
-    }
-    return lo
+    val natural = measurer.measure(
+        text = annotated,
+        style = styleFor(size),
+        constraints = Constraints(maxWidth = maxWidth),
+    ).size.height.toFloat()
+    // Whole lines only: a verse too long for the card ends in an ellipsis on a
+    // complete line instead of being sliced mid-glyph at the bottom.
+    val lineHeight = size * VERSE_LINE_FACTOR * lineHeightFactor
+    val maxLines = (height / lineHeight).toInt().coerceAtLeast(1)
+    return FittedVerse(sizePx = size, heightPx = min(natural, height), maxLines = maxLines)
 }
 
 @Composable
@@ -332,6 +437,8 @@ private fun CardBody(
     referenceStyle: TextStyle,
     versionStyle: TextStyle,
     quoteStyle: TextStyle,
+    verseHeightPx: Float,
+    verseMaxLines: Int,
     density: Density,
 ) {
     val theme = style.theme
@@ -341,6 +448,10 @@ private fun CardBody(
         val padX = metrics.padX.toDp()
         val padY = metrics.padY.toDp()
         val refGap = metrics.referenceGap.toDp()
+        // Fixed to the measured verse height (never weight): the verse cannot
+        // grow into the footer, so the reference and version always stay on
+        // the card — in every layout and aspect ratio.
+        val verseHeight = verseHeightPx.toDp()
         when (style.layout) {
             CardLayout.CENTERED -> Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = padX, vertical = padY),
@@ -352,7 +463,9 @@ private fun CardBody(
                     style = verseStyle,
                     color = textColor,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = verseMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().height(verseHeight),
                 )
                 Spacer(Modifier.height(refGap))
                 ReferenceBlock(data, style, referenceStyle, versionStyle, accent, TextAlign.Center)
@@ -375,7 +488,9 @@ private fun CardBody(
                     style = verseStyle,
                     color = textColor,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = verseMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().height(verseHeight),
                 )
                 Spacer(Modifier.height(refGap))
                 ReferenceBlock(data, style, referenceStyle, versionStyle, accent, TextAlign.Start)
@@ -408,7 +523,9 @@ private fun CardBody(
                         style = verseStyle,
                         color = textColor,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = verseMaxLines,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().height(verseHeight),
                     )
                     Spacer(Modifier.height(refGap))
                     ReferenceBlock(data, style, referenceStyle, versionStyle, accent, TextAlign.Center)
@@ -431,7 +548,9 @@ private fun CardBody(
                     style = verseStyle,
                     color = textColor,
                     textAlign = TextAlign.Start,
-                    modifier = Modifier.fillMaxWidth(),
+                    maxLines = verseMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().height(verseHeight),
                 )
                 Spacer(Modifier.height(refGap))
                 ReferenceBlock(data, style, referenceStyle, versionStyle, accent, TextAlign.Start)

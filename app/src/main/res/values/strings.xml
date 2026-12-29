@@ -402,6 +402,11 @@
     <string name="card_section_layout">Disenyo</string>
     <string name="card_section_aspect">Hugis</string>
     <string name="card_section_font">Font</string>
+    <string name="card_section_text_size">Laki ng titik</string>
+    <string name="card_size_small">Maliit</string>
+    <string name="card_size_medium">Katamtaman</string>
+    <string name="card_size_large">Malaki</string>
+    <string name="card_size_xlarge">Napakalaki</string>
     <string name="card_section_texture">Tekstura</string>
     <string name="card_show_version">Ipakita ang bersyon</string>
     <string name="card_action_share">Ibahagi</string>

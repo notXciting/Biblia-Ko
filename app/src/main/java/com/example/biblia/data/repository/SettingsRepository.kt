@@ -12,6 +12,7 @@ import com.example.biblia.domain.model.AccentColor
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 import com.example.biblia.domain.card.VerseCardStyle
 import com.example.biblia.domain.model.AppIcon
@@ -71,6 +72,7 @@ class SettingsRepository(private val context: Context) {
         val CARD_FONT = stringPreferencesKey("card_font")
         val CARD_TEXTURE = stringPreferencesKey("card_texture")
         val CARD_SHOW_VERSION = booleanPreferencesKey("card_show_version")
+        val CARD_TEXT_SIZE = stringPreferencesKey("card_text_size")
         /** One-time replacement of the old 1984 NIV data with the 2011 text. */
         val NIV_2011_MIGRATED = booleanPreferencesKey("niv_2011_migrated")
         /** One-time replacement of the old MBB12 data with the TAGMB'12 text. */
@@ -107,6 +109,7 @@ class SettingsRepository(private val context: Context) {
             cardFont = enumOrDefault(p[Keys.CARD_FONT], ReadingFont.DEFAULT),
             cardTexture = enumOrDefault(p[Keys.CARD_TEXTURE], CardTexture.PAPER_GRAIN),
             cardShowVersion = p[Keys.CARD_SHOW_VERSION] ?: true,
+            cardTextSize = enumOrDefault(p[Keys.CARD_TEXT_SIZE], CardTextSize.MEDIUM),
             tts = TtsPrefsStore.read(p),
         )
     }
@@ -132,7 +135,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setPaperGrain(value: Boolean) = edit { it[Keys.PAPER_GRAIN] = value }
     suspend fun setReadingFont(value: ReadingFont) = edit { it[Keys.READING_FONT] = value.name }
 
-    /** Remembers the last-used verse-card look (one write for all six fields). */
+    /** Remembers the last-used verse-card look (one write for all fields). */
     suspend fun setCardStyle(style: VerseCardStyle) = edit {
         it[Keys.CARD_THEME] = style.theme.name
         it[Keys.CARD_LAYOUT] = style.layout.name
@@ -140,6 +143,7 @@ class SettingsRepository(private val context: Context) {
         it[Keys.CARD_FONT] = style.font.name
         it[Keys.CARD_TEXTURE] = style.texture.name
         it[Keys.CARD_SHOW_VERSION] = style.showVersion
+        it[Keys.CARD_TEXT_SIZE] = style.textSize.name
     }
     suspend fun setBarSize(value: BarSize) = edit { it[Keys.BAR_SIZE] = value.name }
     suspend fun setShowCrossRefs(value: Boolean) = edit { it[Keys.SHOW_CROSS_REFS] = value }
@@ -183,6 +187,7 @@ class SettingsRepository(private val context: Context) {
         p[Keys.CARD_FONT] = s.cardFont.name
         p[Keys.CARD_TEXTURE] = s.cardTexture.name
         p[Keys.CARD_SHOW_VERSION] = s.cardShowVersion
+        p[Keys.CARD_TEXT_SIZE] = s.cardTextSize.name
         TtsPrefsStore.write(p, s.tts)
         // Voice names are per phone: unknown ones fall back to the best offline voice.
         s.tts.voices.forEach { (language, voice) -> p[TtsPrefsStore.voice(language)] = voice }

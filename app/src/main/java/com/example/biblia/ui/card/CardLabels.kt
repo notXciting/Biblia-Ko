@@ -5,6 +5,7 @@ import com.example.biblia.R
 import com.example.biblia.domain.card.CardAspect
 import com.example.biblia.domain.card.CardLayout
 import com.example.biblia.domain.card.CardTexture
+import com.example.biblia.domain.card.CardTextSize
 import com.example.biblia.domain.card.CardTheme
 
 /**
@@ -48,5 +49,13 @@ object CardLabels {
         CardTexture.LINEN -> R.string.card_texture_linen
         CardTexture.SPECKLE -> R.string.card_texture_speckle
         CardTexture.VIGNETTE -> R.string.card_texture_vignette
+    }
+
+    @StringRes
+    fun textSize(size: CardTextSize): Int = when (size) {
+        CardTextSize.SMALL -> R.string.card_size_small
+        CardTextSize.MEDIUM -> R.string.card_size_medium
+        CardTextSize.LARGE -> R.string.card_size_large
+        CardTextSize.XLARGE -> R.string.card_size_xlarge
     }
 }
